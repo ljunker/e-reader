@@ -70,8 +70,8 @@ and [`firmware/include/pins.h`](../firmware/include/pins.h).
   Seen from the front they read **MENU · OK · BACK** from left to right; from the solder side it is the other way round.
 - **Side:** a strip (≈ 55 × 6 mm) with 2 switches, **PREV** upper and **NEXT** lower, at the distance printed by
   `echo(side_btn_y)` in OpenSCAD (default ≈ 24.7 mm). It sits on the grip edge: left with `left_handed = true`
-  in `params.scad`, right with `false`. It is held by the back shell, behind the chassis plate, so the case is
-  no wider than the display board.
+  in `params.scad`, right with `false`. It is held by the back shell, behind the chassis plate, so it adds no
+  width on the grip side.
 - One common GND wire per board, one signal wire per button. Use two diagonally opposite legs of each switch.
 
 ---

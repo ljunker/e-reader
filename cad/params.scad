@@ -73,10 +73,13 @@ gap          = 0.4;   // gap around the display module
 btn_strip    = 17;    // space above the display for the button row
 bottom_margin = 5.7;  // space below the display: the bottom screw bosses (wall + bottom_margin ≥ screw_inset + boss_d / 2 + 0.2)
 spine        = 0;     // extra width on the grip side; 0: the side buttons sit behind the display
+// extra width on the narrow side (low X, right from the front), so the window sits in the
+// middle: the panel's wide inactive strip already gives the grip side a broad bezel
+narrow_pad   = max(0, mod_w + spine - 2 * active_off_x - active_w);
 case_r       = 6;     // corner radius (plan view)
 edge_r       = 1.2;   // rounding of the front edge
 
-case_w = wall + gap + mod_w + gap + spine + wall;
+case_w = wall + narrow_pad + gap + mod_w + gap + spine + wall;
 case_h = wall + bottom_margin + gap + mod_h + gap + btn_strip + wall;
 case_d = 17.7;
 
@@ -85,7 +88,7 @@ lip_h   = 2.0;        // alignment lip of the back shell reaching into the bezel
 lip_t   = 1.0;
 
 // display module position (bottom-left of the board)
-mod_x0 = wall + gap;
+mod_x0 = wall + narrow_pad + gap;
 mod_y0 = wall + bottom_margin + gap;
 mod_z0 = front_t + panel_t + panel_tape;   // front of the display board
 mod_z1 = mod_z0 + mod_pcb_t;         // back of the display board
@@ -154,7 +157,7 @@ feather_l = 51.26;
 feather_t = 1.6;
 feather_holes = [[2.54, 2.54], [feather_w - 2.54, 2.54], [feather_w - 2.54, feather_l - 2.54]];
 feather_standoff_h = 1.5;
-feather_x0 = screw_inset + boss_d / 2 + 0.6;   // clear of the bottom-left screw boss
+feather_x0 = mod_x0 + 1;          // over the display, where the chassis plate is
 feather_y0 = wall + tol;          // USB-C at the bottom edge
 feather_z0 = plate_z1 + feather_standoff_h;   // underside of the Feather PCB
 usbc_w = 9.4;  usbc_h = 3.4;      // receptacle on top of the Feather, centred on its short edge

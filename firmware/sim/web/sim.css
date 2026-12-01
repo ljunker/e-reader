@@ -67,7 +67,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 
 .device {
   position: relative;
-  width: calc(83.3 * var(--mm));
+  width: calc(93.7 * var(--mm));
   height: calc(130.5 * var(--mm));
   margin-left: calc(12 * var(--mm));   /* room for the side button labels */
   border-radius: calc(6 * var(--mm));
@@ -83,7 +83,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 
 .window {
   position: absolute;
-  left: calc(14.45 * var(--mm));   /* the panel's wide inactive strip is on the grip side */
+  left: calc(14.45 * var(--mm));   /* centred: the case is wider on the panel's narrow side */
   top: calc(27.9 * var(--mm));
   width: calc(64.8 * var(--mm));
   height: calc(86 * var(--mm));
