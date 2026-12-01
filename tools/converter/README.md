@@ -47,8 +47,8 @@ uv run xtconvert font ~/Downloads/MyFont-Regular.ttf --bold ~/Downloads/MyFont-B
     -o /Volumes/SD/fonts/myfont.xff --preview out/
 ```
 
-Options: `--sizes 15,17,20,24,29` (pixel sizes; the reader's three reading sizes use the first
-three, headings the larger ones), `--gamma 1.3` (higher darkens thin strokes), `--preview DIR`
+Options: `--sizes 12,13,15,17,20,24,29` (pixel sizes; the reader's five reading sizes are 12, 13,
+15, 17 and 20 px, headings one or two sizes larger; each size uses the face nearest to it), `--gamma 1.3` (higher darkens thin strokes), `--preview DIR`
 (sample line of every face, in gray and as the black-and-white panel shows it).
 
 The firmware's built-in fallback font (`firmware/src/BuiltinFont.h`, used for menus and when

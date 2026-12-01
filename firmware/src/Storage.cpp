@@ -5,6 +5,7 @@
 
 #include <algorithm>
 
+#include "Fonts.h"
 #include "config.h"
 #include "pins.h"
 
@@ -127,8 +128,14 @@ void markOpened(const String& path) {
     saveMeta(path, seq << 8 | (m & 0xFF));
 }
 
-uint8_t fontSize() { return prefs.getUChar("font", 1); }
-void setFontSize(uint8_t s) { prefs.putUChar("font", s); }
+// "fsize" indexes fonts::kPx; the older "font" counted from 15 px (three sizes).
+uint8_t fontSize() {
+    uint8_t s = prefs.isKey("fsize")  ? prefs.getUChar("fsize", fonts::kDefaultSize)
+                : prefs.isKey("font") ? prefs.getUChar("font", 1) + 2
+                                      : fonts::kDefaultSize;
+    return std::min<uint8_t>(s, fonts::kSizes - 1);
+}
+void setFontSize(uint8_t s) { prefs.putUChar("fsize", s); }
 bool sortRecent() { return prefs.getBool("sortrec", true); }
 void setSortRecent(bool v) { prefs.putBool("sortrec", v); }
 bool sleepCover() { return prefs.getBool("sleepcov", true); }

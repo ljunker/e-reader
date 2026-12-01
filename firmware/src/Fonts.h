@@ -24,11 +24,15 @@ void nextFamily();
 // Changes whenever the reading font does; part of the page index keys.
 uint32_t cacheKey(uint8_t size);
 
-constexpr int kSizes = 3;
-inline const char* sizeName(uint8_t size) { return size == 0 ? "small" : size == 2 ? "large" : "medium"; }
+// Pixel sizes, smallest first. The first kSizes are the reading sizes;
+// headings step up one or two places from the reading size.
+constexpr uint8_t kPx[] = {12, 13, 15, 17, 20, 24, 29};
+constexpr int kSizes = 5;
+constexpr uint8_t kDefaultSize = 3;   // 17 px
+inline String sizeName(uint8_t size) { return String(kPx[size < kSizes ? size : kSizes - 1]) + " px"; }
 
 // EPUB text. slot comes from etx::fontFor (size class * 4 + style bits);
-// headings step up one or two sizes from the reading size.
+// the face nearest the pixel size, so fonts made with other sizes still work.
 const xff::Face* rich(uint8_t size, int slot);
 // Plain text: the regular face of the reading size.
 inline const xff::Face* reading(uint8_t size) { return rich(size, 0); }

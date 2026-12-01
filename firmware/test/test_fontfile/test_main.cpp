@@ -56,23 +56,24 @@ void test_loads_card_font() {
     TEST_ASSERT_TRUE(readCard());
     TEST_ASSERT_TRUE(lit.load(card, card.d.size()));
     TEST_ASSERT_EQUAL_STRING("Literata", lit.name());
-    TEST_ASSERT_EQUAL(20, lit.faceCount());
-    for (uint8_t s = 0; s < 4; s++) TEST_ASSERT_EQUAL(5, lit.sizeCount(s));
+    TEST_ASSERT_EQUAL(28, lit.faceCount());
+    for (uint8_t s = 0; s < 4; s++) TEST_ASSERT_EQUAL(7, lit.sizeCount(s));
 }
 
 void test_find_and_nearest() {
-    TEST_ASSERT_EQUAL(15, lit.find(Regular, 0)->size());
-    TEST_ASSERT_EQUAL(17, lit.find(Regular, 1)->size());
+    TEST_ASSERT_EQUAL(12, lit.find(Regular, 0)->size());
+    TEST_ASSERT_EQUAL(17, lit.find(Regular, 3)->size());
     TEST_ASSERT_EQUAL(29, lit.find(Bold, 9)->size());     // clamped
-    TEST_ASSERT_EQUAL(15, lit.find(Italic, -1)->size());
-    TEST_ASSERT_EQUAL(BoldItalic, lit.find(BoldItalic, 2)->style());
+    TEST_ASSERT_EQUAL(12, lit.find(Italic, -1)->size());
+    TEST_ASSERT_EQUAL(BoldItalic, lit.find(BoldItalic, 4)->style());
     TEST_ASSERT_EQUAL(20, lit.nearest(Regular, 21)->size());
+    TEST_ASSERT_EQUAL(12, lit.nearest(Regular, 11)->size());
     TEST_ASSERT_EQUAL(29, lit.nearest(Bold, 40)->size());
 }
 
 // Values from the Python reader (xtconvert.font.Xff) on the same file.
 void test_metrics_match_converter() {
-    const Face& f = *lit.find(Regular, 1);
+    const Face& f = *lit.find(Regular, 3);
     TEST_ASSERT_EQUAL(17, f.ascent());
     TEST_ASSERT_EQUAL(4, f.descent());
     TEST_ASSERT_EQUAL(82, f.width("Hamburg"));
@@ -86,7 +87,7 @@ void test_metrics_match_converter() {
 }
 
 void test_draw_glyph() {
-    const Face& f = *lit.find(Regular, 1);
+    const Face& f = *lit.find(Regular, 3);
     Canvas c;
     int adv = f.draw(10, 50, "H", 1, plot, &c);
     TEST_ASSERT_EQUAL(15, adv);                 // 240 / 16
@@ -99,7 +100,7 @@ void test_draw_glyph() {
 }
 
 void test_draw_advance_equals_width() {
-    const Face& f = *lit.find(Italic, 2);
+    const Face& f = *lit.find(Italic, 4);
     const char* s = "Typografie für 300 px";
     Canvas c;
     TEST_ASSERT_EQUAL(f.width(s), f.draw(0, 30, s, strlen(s), plot, &c));
@@ -107,7 +108,7 @@ void test_draw_advance_equals_width() {
 }
 
 void test_utf8_and_fallbacks() {
-    const Face& f = *lit.find(Regular, 1);
+    const Face& f = *lit.find(Regular, 3);
     // Latin-1 byte that is not valid UTF-8 reads as that character
     TEST_ASSERT_EQUAL(f.width("ü"), f.width("\xFC"));
     // unknown character → '?'

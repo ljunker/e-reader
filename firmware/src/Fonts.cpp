@@ -89,13 +89,13 @@ void nextFamily() {
     }
 }
 
-uint32_t cacheKey(uint8_t size) { return (currentId & ~0xFFu) | size; }
+uint32_t cacheKey(uint8_t size) { return (currentId & ~0xFFu) | (rich(size, 0) ? rich(size, 0)->size() : size); }
 
 const xff::Face* rich(uint8_t size, int slot) {
     uint8_t style = slot & 3;
-    int step = size + slot / 4;
-    if (!currentId) return builtin.nearest(style, 14 + 2 * step);   // 11 / 14 px regular, 16 px bold
-    return card.find(style, step);
+    int step = std::min<int>(size, kSizes - 1) + slot / 4;
+    int px = kPx[std::min<int>(step, sizeof kPx - 1)];
+    return currentId ? card.nearest(style, px) : builtin.nearest(style, px);   // built-in: 11 / 14 px regular, 16 px bold
 }
 
 int leading(uint8_t size) {

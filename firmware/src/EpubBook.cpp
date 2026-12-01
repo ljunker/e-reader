@@ -26,7 +26,7 @@ struct FileWriter : io::Writer {
     bool write(const void* d, size_t n) override { return f.write((const uint8_t*)d, n) == n; }
 };
 
-uint8_t fontSize = 1;   // reading size the measure callbacks use
+uint8_t fontSize = fonts::kDefaultSize;   // reading size the measure callbacks use
 
 int measure(int slot, const char* s, size_t n) {
     const xff::Face* f = fonts::rich(fontSize, slot);

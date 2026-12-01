@@ -237,7 +237,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--bold", type=Path, help="bold file (default: the regular one at --bold-weight)")
     ap.add_argument("--italic", type=Path, help="italic file (default: the regular one)")
     ap.add_argument("--bold-italic", type=Path, help="bold italic file (default: the italic one at --bold-weight)")
-    ap.add_argument("--sizes", default="15,17,20,24,29", help="pixel sizes, smallest first; every style gets each")
+    ap.add_argument("--sizes", default="12,13,15,17,20,24,29", help="pixel sizes, smallest first; every style gets each")
     ap.add_argument("--faces", help="only these faces, e.g. regular:10,regular:13,bold:15 (instead of --sizes)")
     ap.add_argument("--weight", type=int, default=400)
     ap.add_argument("--bold-weight", type=int, default=700)
