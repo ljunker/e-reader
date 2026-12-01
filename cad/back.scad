@@ -1,5 +1,6 @@
 // Back shell: z ∈ [split_z, case_d] plus an alignment lip reaching into the bezel.
-// Cut-outs: USB-C and microSD on the bottom edge, power switch on the top edge.
+// Cut-outs: USB-C and microSD on the bottom edge, power switch and MENU / OK / BACK
+// on the top edge, PREV / NEXT on the grip edge.
 // Print outside face down (the Makefile flips it), no supports needed.
 include <common.scad>
 
@@ -65,6 +66,32 @@ module side_button_holes() {
             oval(side_cap_l + hole_tol, side_cap_w + hole_tol, wall + 2 * eps);
 }
 
+// Oval cap slot through the top wall, length along X.
+module top_button_holes() {
+    for (x = top_btn_x)
+        translate([x, case_h - wall - eps, side_btn_z]) rotate([-90, 0, 0]) rotate([0, 0, 90])
+            oval(top_cap_l + hole_tol, side_cap_w + hole_tol, wall + 2 * eps);
+}
+
+// Slotted posts for the top button board (board in the XZ plane, switches face +Y),
+// hanging from the back face, and ribs behind it between the switches that take the
+// button force.
+module top_board_guides() {
+    x0 = top_btn_cx - tbb_w / 2;
+    z1 = case_d - back_t + eps;
+    // the board's ends sit 1.2 mm deep in the slots
+    for (side = [0, 1])
+        translate([side == 0 ? x0 - 1.5 : x0 + tbb_w - 1.2, tbb_y1 - perf_t - 1.2 - tol, sbb_z0])
+            difference() {
+                cube([2.7, perf_t + 2.4 + tol, z1 - sbb_z0]);
+                translate([side == 0 ? 1.5 - tol : -eps, 1.2, -eps])
+                    cube([1.2 + tol + eps, perf_t + tol, sbb_z1 - sbb_z0 + tol]);
+            }
+    for (i = [0 : 1])
+        translate([(top_btn_x[i] + top_btn_x[i + 1]) / 2 - 2, tbb_y1 - perf_t - tol - 2, sbb_z0])
+            cube([4, 2, z1 - sbb_z0]);
+}
+
 // Slotted posts for the side button board (board in the YZ plane, switches face +X),
 // hanging from the back face down to just above the chassis plate.
 module side_board_guides() {
@@ -97,6 +124,7 @@ module back_shell() {
                 translate([slide_x - slide_slot_w / 2, case_h - wall - 1, slide_z - slide_slot_h / 2])
                     cube([slide_slot_w, wall + 2, slide_slot_h]);
                 side_button_holes();
+                top_button_holes();
             }
             lip();
             screw_tubes();
@@ -104,6 +132,7 @@ module back_shell() {
             sd_mount();
             switch_holder();
             side_board_guides();
+            top_board_guides();
         }
         screw_holes();
         // engraved label on the back (outside handed() so it stays readable)

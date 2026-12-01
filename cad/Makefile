@@ -37,8 +37,8 @@ FRONT_CAM = 0,0,0,150,0,195,0
 
 steps: assembly.scad params.scad common.scad bezel.scad chassis.scad back.scad buttons.scad fit_test.scad
 	@mkdir -p $(IMG)
-	for n in 1 2 3 4 5 6 7; do $(PIC) -D step=$$n --camera=$(BACK_CAM) -o $(IMG)/step-$$n.png assembly.scad || exit 1; done
-	$(PIC) -D step=8 --camera=$(FRONT_CAM) -o $(IMG)/front.png assembly.scad
+	for n in 1 2 3 4 5; do $(PIC) -D step=$$n --camera=$(BACK_CAM) -o $(IMG)/step-$$n.png assembly.scad || exit 1; done
+	$(PIC) -D step=6 --camera=$(FRONT_CAM) -o $(IMG)/front.png assembly.scad
 	$(PIC) --camera=$(BACK_CAM) -o $(IMG)/fit-test.png fit_test.scad
 
 clean:

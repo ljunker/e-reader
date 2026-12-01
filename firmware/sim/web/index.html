@@ -16,11 +16,10 @@
         <canvas id="panel" width="300" height="400" aria-label="E-paper display"></canvas>
         <div class="overlay" id="overlay" hidden></div>
       </div>
-      <div class="front-row">
-        <button class="front-btn" data-btn="2" style="--x:30.85" aria-label="MENU"><span>MENU</span></button>
-        <button class="front-btn" data-btn="3" style="--x:46.85" aria-label="OK"><span>OK</span></button>
-        <button class="front-btn" data-btn="4" style="--x:62.85" aria-label="BACK"><span>BACK</span></button>
-      </div>
+      <span class="power-switch" aria-hidden="true"></span>
+      <button class="top-btn" data-btn="2" style="--x:32.85" aria-label="MENU (top edge)"><span>MENU</span></button>
+      <button class="top-btn" data-btn="3" style="--x:46.85" aria-label="OK (top edge)"><span>OK</span></button>
+      <button class="top-btn" data-btn="4" style="--x:60.85" aria-label="BACK (top edge)"><span>BACK</span></button>
     </div>
     <p class="status-line">
       <span class="dot" id="stateDot"></span><span id="stateText">Loading firmware…</span>

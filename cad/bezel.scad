@@ -1,5 +1,5 @@
 // Front bezel: front face with the display window, side walls up to split_z,
-// locating ribs for the display module, heat-set insert bosses, button holes.
+// locating ribs for the display module, heat-set insert bosses. All buttons sit in the back shell.
 // Print face-down (as modelled, z = 0 on the bed) on the textured PEI plate. No supports.
 include <common.scad>
 
@@ -14,14 +14,6 @@ module window_cut() {
         translate([x0, y0, window_chamfer]) cube([w, h, eps]);
         translate([x0 - window_chamfer, y0 - window_chamfer, -eps])
             cube([w + 2 * window_chamfer, h + 2 * window_chamfer, eps]);
-    }
-}
-
-module front_button_holes() {
-    for (x = front_btn_x) {
-        translate([x, btn_y, -eps]) cylinder(d = cap_d + hole_tol, h = front_t + 2 * eps);
-        // shallow dish so the buttons are easy to find by touch
-        translate([x, btn_y, -eps]) cylinder(d1 = cap_d + 3, d2 = cap_d + hole_tol, h = 0.6);
     }
 }
 
@@ -42,23 +34,6 @@ module display_ribs() {
     }
 }
 
-// Slotted posts that hold the front button board at depth fbb_z0.
-module front_board_guides() {
-    post_h = fbb_z0 + perf_t + 0.8 - front_t;
-    for (side = [-1, 1]) {
-        x = btn_cx + side * (fbb_w / 2 + 0.6);
-        translate([x - 1.4, btn_y - 4, front_t - eps])
-            difference() {
-                cube([2.8, 8, post_h]);
-                // slot the board edge sits in
-                translate([side < 0 ? 1.4 : -eps, -eps, fbb_z0 - front_t]) cube([1.4 + eps, 8 + 2 * eps, perf_t + tol]);
-            }
-    }
-    // spacers between the switches take the button force
-    for (i = [0 : 1]) translate([(front_btn_x[i] + front_btn_x[i + 1]) / 2 - 1.5, btn_y - 3, front_t - eps])
-        cube([3, 6, fbb_z0 - front_t]);
-}
-
 module bosses() {
     for (p = screw_pos) translate([p[0], p[1], front_t - eps])
         cylinder(d = boss_d, h = split_z - front_t + eps);
@@ -72,10 +47,8 @@ module bezel() {
                     case_body(0, split_z);
                     rbox_inset(wall, front_t, split_z + eps);
                     window_cut();
-                    front_button_holes();
                 }
                 display_ribs();
-                front_board_guides();
                 bosses();
             }
             for (p = screw_pos) translate([p[0], p[1], split_z - insert_l]) cylinder(d = insert_d, h = insert_l + 1);

@@ -10,7 +10,7 @@ Prices are rough (EUR, late 2026) and only for orientation.
 | 4 | microSD card, 4–32 GB, FAT32 | 1 | exFAT also works if FatFs exFAT is enabled | 5 |
 | 5 | LiPo, flat, 1500–2000 mAh, ≤ 6 × 50 × 60 mm, JST-PH 2.0 | 1 | **Check polarity** against the board's battery connector before plugging in. Must have a protection circuit. | 10 |
 | 6 | Tactile switch 6×6 mm, 5 mm tall (THT) | 5 | PREV, NEXT, MENU, OK, BACK | 1 |
-| 7 | Perfboard 2.54 mm, ~70 × 15 mm | 1 | Button strip; plus a small piece for the side buttons | 1 |
+| 7 | Perfboard 2.54 mm, ~70 × 15 mm | 1 | Top button strip (≈ 40 × 6 mm) and side button strip (≈ 55 × 6 mm) | 1 |
 | 8 | Slide switch SS12D00 (SPDT, 2.54 mm) | 1 | In series with battery + → hard off | 0.5 |
 | 9 | M2 heat-set inserts, 4 mm long, OD 3.2 mm | 4 | Bezel corner bosses | 2 |
 | 10 | M2×8 pan-head screws (back shell → bezel) + 3 × M2×4 self-tapping (board → chassis) | 7 | | 1 |

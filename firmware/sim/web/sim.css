@@ -68,8 +68,9 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 .device {
   position: relative;
   width: calc(93.7 * var(--mm));
-  height: calc(130.5 * var(--mm));
+  height: calc(119.2 * var(--mm));
   margin-left: calc(12 * var(--mm));   /* room for the side button labels */
+  margin-top: calc(6 * var(--mm));     /* and for the top ones */
   border-radius: calc(6 * var(--mm));
   background: linear-gradient(160deg, var(--case-hi), var(--case-lo));
   box-shadow:
@@ -84,7 +85,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 .window {
   position: absolute;
   left: calc(14.45 * var(--mm));   /* centred: the case is wider on the panel's narrow side */
-  top: calc(27.9 * var(--mm));
+  top: calc(16.6 * var(--mm));   /* centred vertically too */
   width: calc(64.8 * var(--mm));
   height: calc(86 * var(--mm));
   padding: calc(.6 * var(--mm));
@@ -113,7 +114,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 }
 .overlay[hidden] { display: none; }
 
-.front-btn, .side-btn {
+.top-btn, .side-btn {
   position: absolute;
   border: 0;
   padding: 0;
@@ -122,22 +123,38 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
   box-shadow: 0 calc(.35 * var(--mm)) 0 var(--case-edge), inset 0 0 0 1px rgba(255,255,255,.06);
   transition: transform .04s, box-shadow .04s;
 }
-.front-btn {
-  left: calc((var(--x) - 3.5) * var(--mm));
-  top: calc((130.5 - 117.9 - 3.5) * var(--mm));   /* btn_y in params.scad, above the display */
-  width: calc(7 * var(--mm));
-  height: calc(7 * var(--mm));
-  border-radius: 50%;
+.top-btn {   /* top_btn_x in params.scad, seen from the front */
+  left: calc((var(--x) - 4.5) * var(--mm));
+  top: calc(-1.4 * var(--mm));
+  width: calc(9 * var(--mm));
+  height: calc(2.2 * var(--mm));
+  border-radius: calc(1.1 * var(--mm));
+  background: linear-gradient(0deg, var(--cap-hi), var(--cap));
+  box-shadow: 0 calc(-.3 * var(--mm)) 0 var(--case-edge);
 }
-.front-btn span {
+.top-btn::before {   /* larger hit area */
+  content: "";
+  position: absolute;
+  inset: calc(-3 * var(--mm)) 0 calc(-2 * var(--mm)) 0;
+}
+.top-btn span {
   position: absolute;
   left: 50%;
-  top: calc(8.2 * var(--mm));
+  bottom: calc(3 * var(--mm));
   transform: translateX(-50%);
   font-size: calc(1.9 * var(--mm));
   letter-spacing: .08em;
-  color: var(--engrave);
+  color: var(--mute);
   pointer-events: none;
+}
+.power-switch {   /* slide_x in params.scad, seen from the front; not clickable */
+  position: absolute;
+  left: calc((14 - 1) * var(--mm));
+  top: calc(-.8 * var(--mm));
+  width: calc(2 * var(--mm));
+  height: calc(1 * var(--mm));
+  border-radius: calc(.3 * var(--mm));
+  background: #d8d8d8;
 }
 .side-btn {
   left: calc(-1.4 * var(--mm));
@@ -163,9 +180,9 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
   color: var(--mute);
   pointer-events: none;
 }
-.front-btn.down { transform: translateY(calc(.3 * var(--mm))); box-shadow: 0 calc(.05 * var(--mm)) 0 var(--case-edge); }
+.top-btn.down { transform: translateY(calc(.3 * var(--mm))); box-shadow: 0 0 0 var(--case-edge); }
 .side-btn.down { transform: translateX(calc(.3 * var(--mm))); box-shadow: 0 0 0 var(--case-edge); }
-.front-btn:focus-visible, .side-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.top-btn:focus-visible, .side-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .status-line { margin: 6px 0 0; display: flex; align-items: center; gap: 6px; color: var(--mute); font-size: 14px; }
 .status-line .sep { opacity: .5; }
