@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>KLOTZ Werbung</title>
+<style>
+  :root {
+    --paper: #f1f0ec;
+    --ink: #1c1c1e;
+    --muted: #6b6a66;
+    --rule: #c9c7c0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--paper); }
+  body { position: relative; font-family: "Futura", sans-serif; font-weight: 500; color: var(--ink); }
+
+  .head { position: absolute; left: 80px; top: 80px; width: 920px; }
+  .kicker { font-size: 18px; letter-spacing: 6px; text-transform: uppercase; color: var(--muted); }
+  .wordmark { margin-top: 14px; font-weight: 700; font-size: 236px; line-height: .86; letter-spacing: .04em; white-space: nowrap; display: inline-block; }
+  .tag { margin-top: 30px; font-size: 38px; line-height: 1.2; }
+  .intro { margin-top: 22px; font-size: 21px; line-height: 1.55; color: var(--muted); max-width: 480px; }
+
+  .specs { position: absolute; left: 80px; top: 690px; width: 430px; border-top: 1.5px solid var(--ink); }
+  .row { padding: 15px 0 14px; border-bottom: 1px solid var(--rule); }
+  .row dt { font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); }
+  .row dd { margin-top: 4px; font-size: 22px; line-height: 1.35; }
+  .row dd small { display: block; margin-top: 2px; font-size: 16px; color: var(--muted); }
+
+  svg.device { position: absolute; left: 0; top: 0; }
+
+  .foot {
+    position: absolute; left: 80px; right: 80px; bottom: 70px;
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-top: 1.5px solid var(--ink); padding-top: 18px;
+    font-size: 18px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+  }
+  .foot strong { color: var(--ink); font-weight: 700; letter-spacing: 4px; }
+  .foot .url { text-transform: none; letter-spacing: .5px; color: var(--ink); }
+</style>
+</head>
+<body>
+
+<div class="head">
+  <div class="kicker">Open Source · Open Hardware</div>
+  <div class="wordmark">KLOTZ</div>
+  <div class="tag">Der E-Reader<br>zum Selberbauen.</div>
+  <div class="intro">Ein ESP32-S3, ein E-Paper-Display und ein Gehäuse aus dem 3D-Drucker. Schaltplan, Firmware und Druckdateien sind frei verfügbar.</div>
+</div>
+
+<dl class="specs">
+  <div class="row"><dt>Display</dt><dd>4,2″ E-Paper · 400&#8239;×&#8239;300 · 4 Graustufen</dd></div>
+  <div class="row"><dt>Laufzeit</dt><dd>Mehrere Wochen · Akku 1500–2000&#8239;mAh</dd></div>
+  <div class="row"><dt>Formate</dt><dd>EPUB · TXT · PDF · CBZ<small>PDF und CBZ werden am Rechner vorbereitet</small></dd></div>
+  <div class="row"><dt>Bücher laden</dt><dd>microSD · WLAN · USB-C · Calibre/OPDS</dd></div>
+  <div class="row"><dt>Gehäuse</dt><dd>94&#8239;×&#8239;131&#8239;×&#8239;18&#8239;mm · 3D-gedruckt</dd></div>
+</dl>
+
+<svg class="device" width="1080" height="1350" viewBox="0 0 1080 1350" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38383b"/>
+      <stop offset="1" stop-color="#252527"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e3dfd5"/>
+      <stop offset="1" stop-color="#d3cfc3"/>
+    </linearGradient>
+    <filter id="shadowTight" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5c5c60"/>
+      <stop offset=".35" stop-color="#5c5c60" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- device: 94 x 131 mm case at 4.3 px/mm, rotated; drawn in its own frame -->
+  <g transform="translate(760 815) rotate(-4) scale(0.98)">
+    <!-- floor shadow -->
+    <rect x="-170" y="-250" width="404" height="563" rx="26" fill="#000" opacity=".16" filter="url(#shadow)" transform="translate(40 50)"/>
+    <rect x="-202" y="-282" width="404" height="563" rx="26" fill="#000" opacity=".35" filter="url(#shadowTight)" transform="translate(30 26)"/>
+    <!-- extruded body (thickness): stacked copies -->
+    <g id="extrude"></g>
+    <!-- PREV / NEXT on the left edge (grip side, left-handed) -->
+    <rect x="-209" y="-120" width="12" height="46" rx="5" fill="#1f1f21"/>
+    <rect x="-209" y="-56"  width="12" height="46" rx="5" fill="#1f1f21"/>
+    <!-- top edge: power switch, MENU, OK, BACK -->
+    <rect x="-128" y="-291" width="22" height="10" rx="3" fill="#1f1f21"/>
+    <rect x="-88" y="-293" width="39" height="13" rx="6.5" fill="#1f1f21"/>
+    <rect x="-28" y="-293" width="39" height="13" rx="6.5" fill="#1f1f21"/>
+    <rect x="32"  y="-293" width="39" height="13" rx="6.5" fill="#1f1f21"/>
+    <!-- front face -->
+    <rect x="-202" y="-282" width="404" height="563" rx="26" fill="url(#face)"/>
+    <rect x="-201" y="-281" width="402" height="561" rx="25" fill="none" stroke="url(#rim)" stroke-width="2"/>
+    <!-- window (active area 64.8 x 86 mm), centred -->
+    <rect x="-145" y="-192" width="290" height="383" rx="2" fill="#151516"/>
+    <rect x="-139" y="-186" width="278" height="371" fill="url(#screen)"/>
+    <path d="M -139 185 V -186 H 139" fill="none" stroke="#0c0c0d" stroke-width="2" opacity=".6"/>
+    <!-- page on the e-paper -->
+    <g font-family="Iowan Old Style, Georgia, serif" fill="#2b2a27">
+      <text x="0" y="-146" text-anchor="middle" font-size="11" letter-spacing="2.5">ERSTES KAPITEL</text>
+      <text x="0" y="-118" text-anchor="middle" font-size="22" font-style="italic">Die Stille</text>
+      <line x1="-20" y1="-104" x2="20" y2="-104" stroke="#2b2a27" stroke-width="1"/>
+      <g font-size="13.2" id="prose"></g>
+      <text x="0" y="168" text-anchor="middle" font-size="10" fill="#6d6a62">17 / 342</text>
+    </g>
+    <!-- engraved label hint on the bottom bezel -->
+    <text x="0" y="249" text-anchor="middle" font-family="Futura" font-weight="700" font-size="14" letter-spacing="7" fill="#2a2a2c">KLOTZ</text>
+    <text x="0" y="248" text-anchor="middle" font-family="Futura" font-weight="700" font-size="14" letter-spacing="7" fill="#47474b">KLOTZ</text>
+  </g>
+</svg>
+
+<div class="foot">
+  <span><strong>KLOTZ</strong>&nbsp;&nbsp;Nachbauen. Anpassen. Weitergeben.</span>
+  <span class="url">github.com/ljunker/e-reader</span>
+</div>
+
+<script>
+  // thickness: stack copies of the case outline towards the lower right
+  const ex = document.getElementById('extrude');
+  const NS = 'http://www.w3.org/2000/svg';
+  for (let i = 30; i >= 1; i--) {
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', -202 + i * 0.9); r.setAttribute('y', -282 + i * 0.75);
+    r.setAttribute('width', 404); r.setAttribute('height', 563); r.setAttribute('rx', 26);
+    r.setAttribute('fill', i === 30 ? '#121213' : (i > 15 ? '#161617' : '#19191a'));
+    ex.appendChild(r);
+  }
+  // justified prose (original text): greedy line breaking with hyphenation points,
+  // extra space only between words
+  const paras = [
+    'Am Mor|gen lag Ne|bel über dem Fluss, und die Stadt war noch nicht ganz er|wacht. Sie setz|te sich ans Fens|ter, schlug das Buch dort auf, wo sie am Abend auf|ge|hört hat|te, und las. Kein Leuch|ten, kein Sum|men, nur Pa|pier|grau und Schrift, so ru|hig wie ei|ne ge|druck|te Sei|te. Drau|ßen fuh|ren die ers|ten Boo|te vor|bei, der Kaf|fee wur|de kalt, und sie be|merk|te es nicht. Erst als die Son|ne den Ne|bel ver|trie|ben hat|te, sah sie auf und wun|der|te sich, wie spät es ge|wor|den war.',
+    'Sie blät|ter|te um und las wei|ter.'
+  ];
+  const prose = document.getElementById('prose');
+  const W = 236, INDENT = 14;
+  const probe = document.createElementNS(NS, 'text'); prose.appendChild(probe);
+  const width = t => { probe.textContent = t; return probe.getComputedTextLength(); };
+  const out = [];
+  paras.forEach((para, pi) => {
+    let words = para.split(' '), line = [], first = true;
+    const avail = () => W - (first && pi > 0 ? INDENT : 0);
+    const flush = (last) => { out.push({ text: line.join(' '), indent: first && pi > 0, last }); line = []; first = false; };
+    while (words.length) {
+      const wd = words[0], plain = wd.replace(/\|/g, '');
+      const cand = [...line.map(x => x), plain].join(' ');
+      if (width(cand) <= avail()) { line.push(plain); words.shift(); continue; }
+      // try a hyphenation point, longest prefix first
+      const parts = wd.split('|'); let done = false;
+      for (let k = parts.length - 1; k >= 1; k--) {
+        const pre = parts.slice(0, k).join('') + '-';
+        if (width([...line, pre].join(' ')) <= avail()) {
+          line.push(pre); words[0] = parts.slice(k).join('|'); done = true; break;
+        }
+      }
+      flush(false);
+    }
+    if (line.length) flush(true);
+  });
+  probe.remove();
+  out.forEach((l, i) => {
+    const el = document.createElementNS(NS, 'text');
+    el.setAttribute('x', l.indent ? -118 + INDENT : -118); el.setAttribute('y', -78 + i * 16.5);
+    el.textContent = l.text; prose.appendChild(el);
+    if (!l.last) {
+      const gaps = (l.text.match(/ /g) || []).length;
+      if (gaps) el.setAttribute('word-spacing', ((W - (l.indent ? INDENT : 0) - el.getComputedTextLength()) / gaps).toFixed(2));
+    }
+  });
+  const wm = document.querySelector('.wordmark');
+  const ls = parseFloat(getComputedStyle(wm).letterSpacing);
+  wm.style.marginRight = (-ls) + 'px';
+  const w = wm.getBoundingClientRect().width;
+  const fs = 236 * 920 / w * 1.047;
+  wm.style.fontSize = fs + 'px';
+  wm.style.marginRight = (-0.04 * fs) + 'px';
+  wm.style.marginLeft = (-fs * 0.059) + 'px';
+</script>
+</body>
+</html>
