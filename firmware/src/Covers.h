@@ -17,9 +17,6 @@ State state(const BookEntry& book);
 // Returns the resulting state; never Missing unless the card is not writable.
 State build(const BookEntry& book);
 
-// Thumbnail centred in the cover::kThumbW × kThumbH box at x, y.
-State drawThumb(const BookEntry& book, int x, int y);
-
 // The cover on the whole (portrait) panel. Builds it first if needed.
 bool drawFull(const BookEntry& book);
 

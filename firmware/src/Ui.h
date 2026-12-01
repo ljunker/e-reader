@@ -61,8 +61,9 @@ private:
     void drawStatus();
     void drawBattery(int right, int baseline);
     void drawHeader(const char* title);
-    // One row of the library: cover, title, format and progress.
-    covers::State drawBookRow(int i, int y, bool selected);
+    // One row of the library: title, format and progress. Returns its height.
+    int drawBookRow(int i, int y, bool selected);
+    int bookRowH(int i);   // height of that row without drawing it
 
     void openSelected();
     void closeBook();

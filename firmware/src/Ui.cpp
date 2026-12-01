@@ -3,7 +3,6 @@
 #include <algorithm>
 
 #include "Display.h"
-#include "Cover.h"
 #include "Fonts.h"
 #include "Http.h"
 #include "Net.h"
@@ -17,7 +16,11 @@ Ui ui;
 
 static constexpr int ROW_H = 26;
 static constexpr int LIST_TOP = 40;
-static constexpr int BOOK_ROW_H = 66;   // library row with a cover thumbnail
+// Library row: title on one or two lines, the format and progress right below.
+static constexpr int BOOK_TITLE_Y = 18;   // baseline of the first title line
+static constexpr int BOOK_LINE_H = 18;    // between two title lines
+static constexpr int BOOK_META_DY = 16;   // last title baseline to the format line
+static constexpr int BOOK_ROW_PAD = 8;    // below the format line
 
 // ---------- drawing helpers ----------
 
@@ -131,63 +134,74 @@ void Ui::reloadBooks(const String& selectPath) {
         if (books_[i].path == selectPath) sel_ = i;
 }
 
-covers::State Ui::drawBookRow(int i, int y, bool selected) {
+// The title on up to two lines that fit w pixels, broken at a space.
+// Needs fonts::ui() set. Returns the number of lines.
+static int splitTitle(const String& name, int w, String& first, String& second) {
+    auto& t = display.text();
+    first = name;
+    second = "";
+    if (t.getUTF8Width(first.c_str()) <= w) return 1;
+    int cut = -1;
+    for (int k = first.indexOf(' '); k > 0; k = first.indexOf(' ', k + 1)) {
+        if (t.getUTF8Width(first.substring(0, k).c_str()) > w) break;
+        cut = k;
+    }
+    if (cut > 0) {
+        second = first.substring(cut + 1);
+        first.remove(cut);
+    }
+    fitText(first, w);
+    fitText(second, w);
+    return second.length() ? 2 : 1;
+}
+
+static int bookRowHeight(int lines) { return BOOK_TITLE_Y + (lines - 1) * BOOK_LINE_H + BOOK_META_DY + BOOK_ROW_PAD; }
+
+static int bookTitleWidth() { return display.width() - 2 * MARGIN_X; }
+
+int Ui::bookRowH(int i) {
+    String first, second;
+    display.text().setFont(fonts::ui());
+    return bookRowHeight(splitTitle(books_[i].name, bookTitleWidth(), first, second));
+}
+
+int Ui::drawBookRow(int i, int y, bool selected) {
     const BookEntry& b = books_[i];
     auto& g = display.gfx();
     auto& t = display.text();
     uint16_t fg = selected ? GxEPD_WHITE : GxEPD_BLACK;
-    if (selected) g.fillRect(MARGIN_X - 4, y, display.width() - 2 * MARGIN_X + 8, BOOK_ROW_H - 2, GxEPD_BLACK);
+    int x = MARGIN_X;
+
+    t.setFont(fonts::ui());
+    String first, second;
+    int lines = splitTitle(b.name, bookTitleWidth(), first, second);
+    int h = bookRowHeight(lines);
+    if (selected) g.fillRect(MARGIN_X - 4, y, display.width() - 2 * MARGIN_X + 8, h - 2, GxEPD_BLACK);
+    t.setForegroundColor(fg);
+    t.drawUTF8(x, y + BOOK_TITLE_Y, first.c_str());
+    if (lines == 2) t.drawUTF8(x, y + BOOK_TITLE_Y + BOOK_LINE_H, second.c_str());
 
     const char* kind = b.kind == BookKind::Xtp ? "PDF" : b.kind == BookKind::Epub ? "EPUB" : "TXT";
-    int cx = MARGIN_X, cy = y + (BOOK_ROW_H - 2 - cover::kThumbH) / 2;
-    covers::State st = covers::drawThumb(b, cx, cy);
-    t.setForegroundColor(fg);
-    if (st != covers::State::Present) {   // placeholder: a frame with the format
-        g.drawRect(cx, cy, cover::kThumbW, cover::kThumbH, fg);
-        t.setFont(fonts::small());
-        t.drawUTF8(cx + (cover::kThumbW - t.getUTF8Width(kind)) / 2, cy + cover::kThumbH / 2 + 4, kind);
-    }
-
-    // title on up to two lines, broken at a space
-    int x = cx + cover::kThumbW + 10, w = display.width() - MARGIN_X - x;
-    t.setFont(fonts::ui());
-    String first = b.name, second;
-    if (t.getUTF8Width(first.c_str()) > w) {
-        int cut = -1;
-        for (int k = first.indexOf(' '); k > 0; k = first.indexOf(' ', k + 1)) {
-            if (t.getUTF8Width(first.substring(0, k).c_str()) > w) break;
-            cut = k;
-        }
-        if (cut > 0) {
-            second = first.substring(cut + 1);
-            first.remove(cut);
-        }
-        fitText(first, w);
-        fitText(second, w);
-    }
-    t.drawUTF8(x, y + 20, first.c_str());
-    if (second.length()) t.drawUTF8(x, y + 38, second.c_str());
-
     char meta[32];
     if (b.lastRead == 0) snprintf(meta, sizeof meta, "%s \xc2\xb7 new", kind);
     else if (b.percent >= 100) snprintf(meta, sizeof meta, "%s \xc2\xb7 finished", kind);
     else snprintf(meta, sizeof meta, "%s \xc2\xb7 %u%%", kind, b.percent);
+    int my = y + BOOK_TITLE_Y + (lines - 1) * BOOK_LINE_H + BOOK_META_DY;
     t.setFont(fonts::small());
-    t.drawUTF8(x, y + BOOK_ROW_H - 10, meta);
+    t.drawUTF8(x, my, meta);
     if (b.lastRead && b.percent < 100) {   // small progress bar after the text
-        int bx = x + t.getUTF8Width(meta) + 8, by = y + BOOK_ROW_H - 15, bw = 40;
+        int bx = x + t.getUTF8Width(meta) + 8, by = my - 5, bw = 40;
         g.drawRect(bx, by, bw, 5, fg);
         g.fillRect(bx, by, bw * b.percent / 100, 5, fg);
     }
     t.setForegroundColor(GxEPD_BLACK);
-    return st;
+    return h;
 }
 
 void Ui::showLibrary(bool full) {
     screen_ = Screen::Library;
     display.setPortrait(true);
     display.clear();
-    display.startGrayPictures();   // covers in true grays
     drawHeader("Library");
     auto& t = display.text();
     t.setFont(fonts::ui());
@@ -198,35 +212,26 @@ void Ui::showLibrary(bool full) {
         display.show(full);
         return;
     }
-    int perPage = (display.height() - LIST_TOP - 20) / BOOK_ROW_H;
-    int first = (sel_ / perPage) * perPage;
-    int last = std::min(int(books_.size()), first + perPage);
-    auto draw = [&](bool making) {
-        for (int i = first; i < last; i++) {
-            if (drawBookRow(i, LIST_TOP + (i - first) * BOOK_ROW_H, i == sel_) == covers::State::Missing)
-                making = true;
+    // Rows differ in height (one or two title lines), so pages are filled
+    // from the top of the list: find the page that holds the selection.
+    int room = display.height() - LIST_TOP - 20, n = int(books_.size());
+    int first = 0, used = 0;
+    for (int i = 0; i < sel_; i++) {
+        used += bookRowH(i);
+        if (used + bookRowH(i + 1) > room) {
+            first = i + 1;
+            used = 0;
         }
-        char foot[48];
-        snprintf(foot, sizeof foot, "%d / %d", sel_ + 1, int(books_.size()));
-        t.setFont(fonts::small());
-        t.drawUTF8(MARGIN_X, display.height() - 6, foot);
-        const char* right = making ? "making covers ..." : storage::sortRecent() ? "recently read" : "by title";
-        t.drawUTF8(display.width() - MARGIN_X - t.getUTF8Width(right), display.height() - 6, right);
-        return making;
-    };
-    if (!draw(false)) {
-        display.show(full);
-        return;
     }
-    // Covers are made once per book, the first time it scrolls into view.
+    for (int i = first, y = LIST_TOP; i < n && y + bookRowH(i) <= LIST_TOP + room; i++)
+        y += drawBookRow(i, y, i == sel_);
+    char foot[48];
+    snprintf(foot, sizeof foot, "%d / %d", sel_ + 1, int(books_.size()));
+    t.setFont(fonts::small());
+    t.drawUTF8(MARGIN_X, display.height() - 6, foot);
+    const char* right = storage::sortRecent() ? "recently read" : "by title";
+    t.drawUTF8(display.width() - MARGIN_X - t.getUTF8Width(right), display.height() - 6, right);
     display.show(full);
-    for (int i = first; i < last; i++)
-        if (covers::state(books_[i]) == covers::State::Missing) covers::build(books_[i]);
-    display.clear();
-    display.startGrayPictures();   // covers in true grays
-    drawHeader("Library");
-    draw(false);
-    display.show();
 }
 
 void Ui::drawList(int count, int sel, const std::function<void(int, String&, int&, const char*&)>& item) {

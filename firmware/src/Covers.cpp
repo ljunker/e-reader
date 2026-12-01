@@ -91,19 +91,6 @@ State build(const BookEntry& b) {
     return file.size() > cover::kHeaderSize ? State::Present : State::None;
 }
 
-State drawThumb(const BookEntry& b, int x, int y) {
-    if (b.kind != BookKind::Epub && b.kind != BookKind::Xtp) return State::None;
-    File f;
-    cover::Info info;
-    if (!open(b, f, info)) return State::Missing;
-    if (!info.present()) return State::None;
-    uint8_t px[(cover::kThumbW * cover::kThumbH + 3) / 4];
-    if (!f.seek(info.thumbOffset()) || f.read(px, info.thumbBytes()) != info.thumbBytes()) return State::Missing;
-    drawPacked(px, info.thumbW, info.thumbH, x + (cover::kThumbW - info.thumbW) / 2,
-               y + (cover::kThumbH - info.thumbH) / 2);
-    return State::Present;
-}
-
 bool drawFull(const BookEntry& b) {
     File f;
     cover::Info info;
