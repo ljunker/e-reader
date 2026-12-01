@@ -547,8 +547,8 @@ function fit() {
   const narrow = innerWidth <= 860;
   const availW = (narrow ? innerWidth - 32 : innerWidth - 48 - 420 - 24) - 0;
   const availH = narrow ? innerHeight * 0.8 : innerHeight - 48 - 70;
-  // device 95.3 mm + 12 mm for the side labels, 136.8 mm high
-  const mm = Math.max(2.4, Math.min(availW / 108, availH / 137, 7));
+  // device 83.3 mm + 12 mm for the side labels, 130.5 mm high
+  const mm = Math.max(2.4, Math.min(availW / 96, availH / 131, 7));
   document.documentElement.style.setProperty('--mm', mm.toFixed(3) + 'px');
 }
 window.addEventListener('resize', fit);
