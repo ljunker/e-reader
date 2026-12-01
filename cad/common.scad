@@ -110,6 +110,6 @@ module slide_dummy() {
     y1 = case_h - wall;
     handed() {
         color("black") translate([slide_x - b[0] / 2 + tol, y1 - b[1], slide_z - b[2] / 2]) cube(b);
-        color("white") translate([slide_x - 1, y1 - eps, slide_z - 0.75]) cube([2, wall - 0.3, 1.5]);
+        color("white") translate([slide_x - slide_knob[0] / 2, y1 - eps, slide_z - slide_knob[1] / 2]) cube([slide_knob[0], 5, slide_knob[1]]);
     }
 }

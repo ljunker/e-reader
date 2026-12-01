@@ -121,7 +121,7 @@ The back shell is shown turned over, inside up.
 2. Put the 3 short oval caps into the slots on the top edge and slide the top board into its posts behind them,
    switches towards the caps, MENU next to the power switch. Wire both boards to the Feather before the shell goes on.
 3. Stick the SD breakout onto its posts (double-sided tape), **card slot towards the bottom edge**, against the back stop.
-4. Push the slide switch into its holder at the top edge, lever through the slot.
+4. Cut the slide switch's pins to ≈ 2.5 mm (they point towards the battery) and solder the wires to the middle pin and one outer pin. Push the switch into its holder at the top edge, lever through the slot.
 5. Solder the switch in series with battery + (see the power diagram in section 1).
 
 **Check:** all five caps click and spring back (if one sticks, raise `hole_tol` to 0.3–0.35 mm and reprint the caps); a card slides in through the slot in the bottom edge and clicks into the socket.
