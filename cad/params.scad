@@ -60,7 +60,7 @@ left_handed = true;
 // ---------- label engraved on the back ----------
 // Any text; "" for none. Also settable at build time: make LABEL="My reader".
 // Keep it short enough to fit the back (≈ 90 mm wide at size 7).
-label       = "OpenReader";
+label       = "KLOTZ";
 label_size  = 7;      // cap height in mm
 label_font  = "Liberation Sans";
 label_depth = 0.4;    // engraving depth
@@ -70,8 +70,10 @@ wall         = 2.0;   // side wall
 front_t      = 1.6;   // front face thickness
 back_t       = 1.6;   // back face thickness
 gap          = 0.4;   // gap around the display module
-btn_strip    = 17;    // space above the display for the button row
 bottom_margin = 5.7;  // space below the display: the bottom screw bosses (wall + bottom_margin ≥ screw_inset + boss_d / 2 + 0.2)
+// space above the display: as much as below, so the window sits in the middle vertically too.
+// At least ≈ 5.3: the top button board and its ribs must stay clear of the battery pocket.
+top_margin   = bottom_margin;
 spine        = 0;     // extra width on the grip side; 0: the side buttons sit behind the display
 // extra width on the narrow side (low X, right from the front), so the window sits in the
 // middle: the panel's wide inactive strip already gives the grip side a broad bezel
@@ -80,7 +82,7 @@ case_r       = 6;     // corner radius (plan view)
 edge_r       = 1.2;   // rounding of the front edge
 
 case_w = wall + narrow_pad + gap + mod_w + gap + spine + wall;
-case_h = wall + bottom_margin + gap + mod_h + gap + btn_strip + wall;
+case_h = wall + bottom_margin + gap + mod_h + gap + top_margin + wall;
 case_d = 17.7;
 
 split_z = 7.8;        // bezel is z ∈ [0, split_z], back shell is z ∈ [split_z, case_d]
@@ -112,20 +114,20 @@ screw_pos = [
 sw_body     = 6.0;   // 6×6 tactile switch
 sw_h        = 5.0;   // total height incl. actuator
 perf_t      = 1.6;
-cap_d       = 7.0;   // visible part of a front button
-cap_flange_d = 10.0;
 cap_flange_t = 1.0;
 cap_travel  = 0.3;   // pre-load gap between cap and switch
-btn_pitch   = 16;
-btn_y       = case_h - (wall + btn_strip - 1.2 - cap_flange_d / 2 - 0.2);   // as low as the bezel's display ribs allow (board clears the screw tube)
-btn_cx      = mod_x0 + active_off_x + active_w / 2;   // centred over the window
-// Left to right seen from the screen: MENU, OK, BACK (X points left from the front).
-// The right-handed (mirrored) case swaps them; wire by position, see wiring.md.
-front_btn_x = [btn_cx + btn_pitch, btn_cx, btn_cx - btn_pitch];   // MENU, OK, BACK
-// front button board (perfboard, switches face forward)
-fbb_z0 = front_t + cap_flange_t + cap_travel + sw_h;   // front of the perfboard
-fbb_w  = 2 * btn_pitch + 12;
-fbb_h  = 10;
+
+// MENU / OK / BACK on the top edge, centred over the window, next to the power
+// switch (switches face +Y). Like the side buttons they sit in the back shell, on a
+// board hanging from the back face, at the same depth (side_btn_z).
+// Left to right seen from the screen: power switch, MENU, OK, BACK (X points left
+// from the front). The right-handed (mirrored) case swaps them; wire by position, see wiring.md.
+top_btn_pitch = 14;
+top_cap_l   = 9.0;   // oval caps: length (X) × side_cap_w (Z)
+top_btn_cx  = mod_x0 + active_off_x + active_w / 2;
+top_btn_x   = [top_btn_cx + top_btn_pitch, top_btn_cx, top_btn_cx - top_btn_pitch];   // MENU, OK, BACK
+tbb_y1 = case_h - wall - cap_flange_t - cap_travel - sw_h;   // front of the top board
+tbb_w  = 2 * top_btn_pitch + 12;                             // board length along X
 
 // side page-turn buttons on the grip edge at high X (switches face +X).
 // They sit behind the chassis plate, held by the back shell, so the case is no

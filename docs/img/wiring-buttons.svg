@@ -4,7 +4,7 @@
 <defs><marker id='a' viewBox='0 0 10 10' refX='5' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'><path d='M0,0 L10,5 L0,10 z' fill='#888'/></marker></defs>
 <text x='450.0' y='34' font-size='20' text-anchor='middle' font-weight='bold' fill='#222'>Button boards (seen from the solder side, i.e. from the back)</text>
 <rect x='60' y='120' width='352' height='112' rx='6' fill='#d8c39a' stroke='#8a7550' stroke-width='2'/>
-<text x='60' y='74' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>Front board ≈ 44 × 14 mm, switches 16 mm apart</text>
+<text x='60' y='74' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>Top board ≈ 40 × 6 mm, switches 14 mm apart</text>
 <rect x='78' y='146' width='60' height='60' rx='4' fill='#222' stroke='#000'/>
 <circle cx='108' cy='176' r='16' fill='#555' stroke='#000'/>
 <circle cx='84' cy='152' r='4' fill='#d9b44a' stroke='#333'/>
@@ -40,7 +40,7 @@
 <text x='490' y='409' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>7  (MENU)</text>
 <polyline points='132,218 388,218 388,218 452,218 452,430 482,430' fill='none' stroke='#111111' stroke-width='4' stroke-linejoin='round'/>
 <text x='490' y='435' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>GND</text>
-<text x='60' y='480' font-size='13' text-anchor='start' font-weight='normal' fill='#444'>Seen from the front the order is MENU · OK · BACK (left to right).</text>
+<text x='60' y='480' font-size='13' text-anchor='start' font-weight='normal' fill='#444'>Seen from the front the order is MENU · OK · BACK (left to right, next to the power switch).</text>
 <text x='60' y='500' font-size='13' text-anchor='start' font-weight='normal' fill='#444'>Wire two diagonally opposite legs of each switch: that pair always switches, whichever way the switch is turned.</text>
 <text x='680' y='64' font-size='14' text-anchor='start' font-weight='bold' fill='#222'>Side board ≈ 55 × 7 mm</text>
 <rect x='720' y='90' width='42' height='330' rx='5' fill='#d8c39a' stroke='#8a7550' stroke-width='2'/>

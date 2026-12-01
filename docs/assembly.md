@@ -10,7 +10,7 @@ a soldering iron, flush cutters, calipers, a multimeter and a heat-set insert ti
 The 3D pictures below come straight from the CAD model and follow `cad/params.scad`
 (for example `left_handed`). After changing the model, run `make -C cad steps` to redraw them.
 In every picture the part you add in that step is **orange** (printed parts) or shown in its own colour (electronics).
-Steps 1–7 of section 4 are seen **from the back**, because the reader is built lying face-down.
+Steps 1–5 of section 4 are seen **from the back**, because the reader is built lying face-down.
 
 ---
 
@@ -64,10 +64,11 @@ and [`firmware/include/pins.h`](../firmware/include/pins.h).
 
 ## 3. Button boards
 
-![Front and side button boards, solder side](img/wiring-buttons.svg)
+![Top and side button boards, solder side](img/wiring-buttons.svg)
 
-- **Front:** a strip of perfboard (≈ 44 × 10 mm) with 3 tactile switches 16 mm apart, switches facing the front.
-  Seen from the front they read **MENU · OK · BACK** from left to right; from the solder side it is the other way round.
+- **Top:** a strip of perfboard (≈ 40 × 6 mm) with 3 tactile switches 14 mm apart, switches facing the top edge.
+  Seen from the front they read **MENU · OK · BACK** from left to right, next to the power switch; from the solder
+  side it is the other way round. Like the side board it is held by the back shell.
 - **Side:** a strip (≈ 55 × 6 mm) with 2 switches, **PREV** upper and **NEXT** lower, at the distance printed by
   `echo(side_btn_y)` in OpenSCAD (default ≈ 24.7 mm). It sits on the grip edge: left with `left_handed = true`
   in `params.scad`, right with `false`. It is held by the back shell, behind the chassis plate, so it adds no
@@ -87,62 +88,47 @@ and [`firmware/include/pins.h`](../firmware/include/pins.h).
 
 **Check:** the inserts sit straight; a screw turns in by hand.
 
-### Step 2 – Button caps
+### Step 2 – Display
 
-![Step 2: button caps in their holes](img/step-2.png)
-
-1. Drop the 3 round caps into the holes above the window, flange inwards.
-   (The 2 oval side caps go into the back shell in step 6.)
-
-**Check:** every cap moves freely. If one sticks, raise `hole_tol` to 0.3–0.35 mm and reprint the caps.
-
-### Step 3 – Front button board
-
-![Step 3: front button board in its slotted posts](img/step-3.png)
-
-1. Slide the front board into the two slotted posts, switches towards the caps. It rests on the two spacers.
-
-**Check:** press each cap — you feel and hear a click, and the cap springs back.
-
-### Step 4 – Display
-
-![Step 4: display face-down onto the ribs](img/step-4.png)
+![Step 2: display face-down onto the ribs](img/step-2.png)
 
 1. Remove the panel's protective film if you like (or leave it on until the end).
 2. Lay the display face-down between the ribs, **pads with the wires at the top**, the panel's flex cable on the
    grip side (left seen from the front with `left_handed = true`).
-3. Lead its wires out at the top, past the front button board.
+3. Lead its wires out at the top.
 
 **Check:** the active area is centred in the window (the fit test from [printing.md](printing.md) told you this already).
 
-### Step 5 – Chassis, FeatherS3[D] and battery
+### Step 3 – Chassis, FeatherS3[D] and battery
 
-![Step 5: chassis plate with FeatherS3[D] and battery](img/step-5.png)
+![Step 3: chassis plate with FeatherS3[D] and battery](img/step-3.png)
 
 1. Screw the FeatherS3[D] onto the chassis standoffs (3 × M2 × 4 self-tapping; the board has holes at both USB-C corners and one at the far end), **USB-C towards the bottom edge**.
 2. Put the battery into its pocket, leads towards the board. Kapton tape between battery and anything sharp.
-3. Wire everything (sections 1 and 3); the display's and the front board's wires come around the plate's top edge.
+3. Wire everything except the button boards (sections 1 and 3); the display's wires come around the plate's top edge.
 4. Place the chassis onto the display: its feet rest on the foam tape, the tongue under the board rests on the front face.
 
 **Check:** no wire lies under a foot or between the plate and the display.
 
-### Step 6 – Back shell: side buttons, microSD and power switch
+### Step 4 – Back shell: buttons, microSD and power switch
 
-![Step 6: back shell, inside up, with side buttons, microSD breakout and slide switch](img/step-6.png)
+![Step 4: back shell, inside up, with button boards, microSD breakout and slide switch](img/step-4.png)
 
 The back shell is shown turned over, inside up.
 
-1. Put the 2 oval caps into the slots on the grip edge, flange inwards, and slide the side board into its posts
-   behind them, switches towards the caps, PREV at the top. Wire it to the Feather before the shell goes on.
-2. Stick the SD breakout onto its posts (double-sided tape), **card slot towards the bottom edge**, against the back stop.
-3. Push the slide switch into its holder at the top edge, lever through the slot.
-4. Solder the switch in series with battery + (see the power diagram in section 1).
+1. Put the 2 long oval caps into the slots on the grip edge, flange inwards, and slide the side board into its posts
+   behind them, switches towards the caps, PREV at the top.
+2. Put the 3 short oval caps into the slots on the top edge and slide the top board into its posts behind them,
+   switches towards the caps, MENU next to the power switch. Wire both boards to the Feather before the shell goes on.
+3. Stick the SD breakout onto its posts (double-sided tape), **card slot towards the bottom edge**, against the back stop.
+4. Push the slide switch into its holder at the top edge, lever through the slot.
+5. Solder the switch in series with battery + (see the power diagram in section 1).
 
-**Check:** both side caps click and spring back; a card slides in through the slot in the bottom edge and clicks into the socket.
+**Check:** all five caps click and spring back (if one sticks, raise `hole_tol` to 0.3–0.35 mm and reprint the caps); a card slides in through the slot in the bottom edge and clicks into the socket.
 
-### Step 7 – Close the case
+### Step 5 – Close the case
 
-![Step 7: back shell on, four screws](img/step-7.png)
+![Step 5: back shell on, four screws](img/step-5.png)
 
 1. Turn the back shell over and put it onto the bezel; the lip goes inside the bezel wall. Tuck in all wires.
 2. Fit the 4 × M2 × 8 screws. Tighten gently — the pegs in the back shell press the chassis and the display forward.

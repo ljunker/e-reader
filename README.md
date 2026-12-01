@@ -9,7 +9,7 @@ It reads books in portrait at 300 × 400, sleeps between page turns and runs for
 | | |
 |---|---|
 | **Formats** | `.txt`; **EPUB** laid out on the device (bold/italic, headings, pictures, table of contents); **PDF / comics** pre-rendered on your computer with [`xtconvert`](tools/converter) into `.xtp` |
-| **Controls** | PREV / NEXT on the grip edge (left by default, `left_handed` in `cad/params.scad`), MENU / OK / BACK below the screen; long press jumps 10 pages |
+| **Controls** | PREV / NEXT on the grip edge (left by default, `left_handed` in `cad/params.scad`), MENU / OK / BACK on the top edge next to the power switch; long press jumps 10 pages |
 | **Getting books on** | microSD card, Wi‑Fi upload page in the browser, USB drive over USB‑C, or straight from an OPDS catalog (Calibre content server, Project Gutenberg …) |
 | **Case** | ~94 × 131 × 18 mm, parametric OpenSCAD, fits a Bambu A1 mini |
 

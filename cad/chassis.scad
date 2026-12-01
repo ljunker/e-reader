@@ -29,8 +29,8 @@ module plate() {
         translate([0, 0, plate_z0]) linear_extrude(plate_t) plate_outline();
         // clear the screw bosses / tubes
         for (p = screw_pos) translate([p[0], p[1], -1]) cylinder(d = boss_d + 1, h = case_d + 2);
-        // no wire openings: the display's pads and the front button board are both
-        // above the plate's top edge, their wires run around it to the back
+        // no wire openings: the display's pads are near the plate's top edge,
+        // their wires run around it to the back
         // weight / material saving windows under the battery
         for (dx = [0, 1]) for (dy = [0, 1])
             translate([bat_x0 + 5 + dx * (bat_w / 2), bat_y0 + 5 + dy * (bat_l / 2), -1])

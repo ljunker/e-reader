@@ -49,9 +49,9 @@ The six SDIO pins are next to each other on the 16-pin header (17 … 5).
 |---|---|---|
 | PREV | 11 (IO11) | grip side (left, or right if `left_handed = false`), upper |
 | NEXT | 10 (IO10) | grip side, lower |
-| MENU | 7 (IO7) | front, below screen, 1st |
-| OK   | 1 (IO1) | front, 2nd |
-| BACK | 0 (IO0) | front, 3rd |
+| MENU | 7 (IO7) | top edge, 1st next to the power switch |
+| OK   | 1 (IO1) | top edge, 2nd (middle) |
+| BACK | 0 (IO0) | top edge, 3rd |
 
 Each switch: one leg to its GPIO, the other to GND. No external resistors needed.
 IO0 is also the board's BOOT button: holding **BACK while pressing RESET** starts the ROM bootloader,
