@@ -1,0 +1,40 @@
+# Perfboard variant. Exports the printable parts to stl/, runs the collision check, renders
+# the pictures for hardware/perfboard.md. Needs OpenSCAD 2024+ (manifold backend).
+OPENSCAD ?= $(shell command -v openscad 2>/dev/null || echo /Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD)
+FLAGS = --backend=manifold
+SRC = params.scad wiring.scad common.scad
+
+PARTS = tub lid buttons
+STLS  = $(addprefix stl/,$(addsuffix .stl,$(PARTS)))
+
+all: $(STLS) check
+
+stl/%.stl: %.scad $(SRC)
+	@mkdir -p stl
+	$(OPENSCAD) $(FLAGS) -D print=true -o $@ $<
+
+check: $(SRC) tub.scad lid.scad buttons.scad check.py
+	python3 check.py "$(OPENSCAD)"
+
+# Pictures (docs/img/perfboard-*.png) and the diagrams (docs/img/perfboard-*.svg: inside view,
+# perfboard both sides, layer stack)
+IMG = ../../docs/img
+PIC0 = $(OPENSCAD) $(FLAGS) --viewall --autocenter --colorscheme=Tomorrow
+PIC = $(PIC0) --imgsize=1600,1200
+BACK  = 0,0,0,25,0,-20,0
+FRONT = 0,0,0,145,0,200,0
+TOP   = 0,0,0,0,0,0,0
+
+png: $(SRC) tub.scad lid.scad buttons.scad assembly.scad
+	@mkdir -p $(IMG)
+	$(PIC) -D 'view="closed"'   --camera=$(FRONT) -o $(IMG)/perfboard-front.png assembly.scad
+	$(PIC) -D 'view="open"'     --camera=$(BACK)  -o $(IMG)/perfboard-open.png assembly.scad
+	$(PIC) -D 'view="exploded"' --camera=0,0,0,60,0,-30,0 -o $(IMG)/perfboard-exploded.png assembly.scad
+
+svg: wiring.scad params.scad layout.py
+	python3 layout.py "$(OPENSCAD)" $(IMG)
+
+clean:
+	rm -rf stl
+
+.PHONY: all check png svg clean
