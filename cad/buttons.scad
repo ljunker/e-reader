@@ -12,7 +12,7 @@ module front_cap() {
 
 module side_cap() {
     // modelled lying flat: oval in XY, height along Z
-    oval(side_cap_l + 4, side_cap_w + 2, cap_flange_t);
+    oval(side_cap_l + 4, side_cap_w + 2 * side_flange, cap_flange_t);
     oval(side_cap_l - hole_tol, side_cap_w - hole_tol, cap_flange_t + wall + protrude);
     translate([0, 0, -cap_travel]) cylinder(d = 3, h = cap_travel + eps);
 }

@@ -33,9 +33,8 @@ module plate() {
         // opening over the display connector and driver chip
         translate([mod_x0 + (mod_w - conn_cut[0]) / 2, mod_y0 + mod_h - conn_cut[1] - 2, -1])
             cube([conn_cut[0], conn_cut[1], case_d]);
-        // wire pass-throughs: buttons → Feather, side board → Feather
+        // wire pass-through: front buttons → Feather (the side board is on the Feather's side already)
         translate([feather_x0 + feather_w + 2, mod_y0 + 2, -1]) cube([wire_slot[0], wire_slot[1], case_d]);
-        translate([mod_x0 + mod_w - wire_slot[1] - 2, side_btn_y[1] - 4, -1]) cube([wire_slot[1], wire_slot[0], case_d]);
         // weight / material saving windows under the battery
         for (dx = [0, 1]) for (dy = [0, 1])
             translate([bat_x0 + 5 + dx * (bat_w / 2), bat_y0 + 5 + dy * (bat_l / 2), -1])

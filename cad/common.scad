@@ -71,11 +71,18 @@ module battery_dummy() {
     }
 }
 
-module buttons_dummy() {
+module buttons_dummy() { front_buttons_dummy(); side_buttons_dummy(); }
+
+module front_buttons_dummy() {
     handed() {
         color("tan") translate([btn_cx - fbb_w / 2, btn_y - fbb_h / 2, fbb_z0]) cube([fbb_w, fbb_h, perf_t]);
         for (x = front_btn_x) color("black")
             translate([x - sw_body / 2, btn_y - sw_body / 2, fbb_z0 - sw_h]) cube([sw_body, sw_body, sw_h]);
+    }
+}
+
+module side_buttons_dummy() {
+    handed() {
         color("tan") translate([sbb_x1 - perf_t, side_btn_y[1] - 8, sbb_z0]) cube([perf_t, sbb_h, sbb_z1 - sbb_z0]);
         for (y = side_btn_y) color("black")
             translate([sbb_x1, y - sw_body / 2, side_btn_z - sw_body / 2]) cube([sw_h, sw_body, sw_body]);

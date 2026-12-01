@@ -63,9 +63,9 @@ wall         = 2.0;   // side wall
 front_t      = 1.6;   // front face thickness
 back_t       = 1.6;   // back face thickness
 gap          = 0.4;   // gap around the display module
-chin         = 22;    // space below the display for the button row
-top_margin   = 7;     // space above the display (room for the screw bosses)
-spine        = 12;    // extra width on the grip side: side page-turn buttons
+chin         = 17;    // space below the display for the button row
+top_margin   = 5.7;   // space above the display: the top screw bosses (wall + top_margin ≥ screw_inset + boss_d / 2 + 0.2)
+spine        = 0;     // extra width on the grip side; 0: the side buttons sit behind the display
 case_r       = 6;     // corner radius (plan view)
 edge_r       = 1.2;   // rounding of the front edge
 
@@ -73,7 +73,7 @@ case_w = wall + gap + mod_w + gap + spine + wall;
 case_h = wall + chin + gap + mod_h + gap + top_margin + wall;
 case_d = 17;
 
-split_z = 9;          // bezel is z ∈ [0, split_z], back shell is z ∈ [split_z, case_d]
+split_z = 7.5;        // bezel is z ∈ [0, split_z], back shell is z ∈ [split_z, case_d]
 lip_h   = 2.0;        // alignment lip of the back shell reaching into the bezel
 lip_t   = 1.0;
 
@@ -107,21 +107,23 @@ cap_flange_d = 10.0;
 cap_flange_t = 1.0;
 cap_travel  = 0.3;   // pre-load gap between cap and switch
 btn_pitch   = 16;
-btn_y       = wall + chin / 2;
-btn_cx      = case_w / 2 + 8;    // towards the grip, leaves room for the Feather
+btn_y       = wall + chin - 1.2 - cap_flange_d / 2 - 0.2;   // as high as the bezel's display ribs allow (board clears the screw tube)
+btn_cx      = mod_x0 + mod_w / 2 + 14;   // towards the grip, leaves room for the Feather; tied to the display so it does not move with spine
 // Left to right seen from the screen: MENU, OK, BACK (X points left from the front).
 // The right-handed (mirrored) case swaps them; wire by position, see wiring.md.
 front_btn_x = [btn_cx + btn_pitch, btn_cx, btn_cx - btn_pitch];   // MENU, OK, BACK
 // front button board (perfboard, switches face forward)
 fbb_z0 = front_t + cap_flange_t + cap_travel + sw_h;   // front of the perfboard
 fbb_w  = 2 * btn_pitch + 12;
-fbb_h  = 14;
+fbb_h  = 10;
 
-// side page-turn buttons on the grip edge at high X (switches face +X)
+// side page-turn buttons on the grip edge at high X (switches face +X).
+// They sit behind the chassis plate, held by the back shell, so the case is no
+// wider than the display board.
 side_btn_y   = [mod_y0 + 0.62 * mod_h, mod_y0 + 0.38 * mod_h];  // PREV, NEXT
-side_btn_z   = 5.5;
 side_cap_w   = 5.0;   // oval caps: width (Z) × length (Y)
 side_cap_l   = 14.0;
+side_flange  = 0.6;   // flange around the oval cap (Z), 2 mm along Y
 sbb_x1 = case_w - wall - cap_flange_t - cap_travel - sw_h;   // front of the side board
 sbb_h  = 0.38 * mod_h + 16;   // board length along Y
 
@@ -129,6 +131,11 @@ sbb_h  = 0.38 * mod_h + 16;   // board length along Y
 plate_t   = 1.5;
 plate_z0  = mod_z1 + mod_back_clear;
 plate_z1  = plate_z0 + plate_t;
+
+// side board, between the chassis plate and the back
+sbb_z0 = plate_z1 + 0.4;
+sbb_z1 = case_d - back_t - 0.2;
+side_btn_z = (plate_z1 + case_d - back_t) / 2;
 
 // ---------- electronics ----------
 // Unexpected Maker FeatherS3[D], from UM's STEP model (series_d/3d models):
@@ -151,7 +158,7 @@ usbc_z = feather_z0 + feather_t + usbc_h / 2;
 // of the back shell, socket facing the front, above the front button board.
 sd_w = 25.5;  sd_l = 18.0;  sd_t = 1.6;
 sd_standoff_h = 1.0;
-sd_x0 = 58;
+sd_x0 = case_w - screw_inset - boss_d / 2 - 0.5 - sd_w;   // next to the bottom screw tube on the grip side
 sd_y0 = wall + tol;                // card slot at the bottom edge
 sd_z1 = case_d - back_t - sd_standoff_h;   // back of the SD PCB
 sd_z0 = sd_z1 - sd_t;                      // front of the SD PCB (socket side)
@@ -172,6 +179,3 @@ slide_z  = case_d - back_t - slide_body[2] / 2 - 0.2;
 // ---------- chassis details ----------
 // Opening in the plate over the display's connector / driver area (measure!)
 conn_cut = [mod_w - 16, 18];      // w, h; placed at the top of the module
-// side board vertical extent
-sbb_z0 = front_t + 0.2;
-sbb_z1 = split_z - 0.2;

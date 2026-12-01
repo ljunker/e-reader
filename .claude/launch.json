@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sim",
+      "runtimeExecutable": "pio",
+      "runtimeArgs": ["run", "-d", "firmware", "-e", "sim", "-t", "serve"],
+      "port": 8000
+    }
+  ]
+}

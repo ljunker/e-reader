@@ -33,7 +33,8 @@ module screw_holes() {
 }
 
 // Pegs that press the chassis plate (and with it the display) forward.
-peg_pos = [[mod_x0 + 12, mod_y0 + mod_h - 6], [mod_x0 + mod_w - 12, mod_y0 + mod_h - 6],
+// The top two sit outside the plate's connector opening and beside the battery.
+peg_pos = [[mod_x0 + 4, mod_y0 + mod_h - 6], [mod_x0 + mod_w - 4, mod_y0 + mod_h - 6],
            [mod_x0 + mod_w - 14, bat_y0 - 10], [feather_x0 + feather_w + 8, bat_y0 - 10]];
 module pegs() {
     for (p = peg_pos) translate([p[0], p[1], plate_z1 + tol])
@@ -58,6 +59,28 @@ module switch_holder() {
         }
 }
 
+module side_button_holes() {
+    for (y = side_btn_y)
+        translate([case_w - wall - eps, y, side_btn_z]) rotate([0, 90, 0])
+            oval(side_cap_l + hole_tol, side_cap_w + hole_tol, wall + 2 * eps);
+}
+
+// Slotted posts for the side button board (board in the YZ plane, switches face +X),
+// hanging from the back face down to just above the chassis plate.
+module side_board_guides() {
+    y0 = side_btn_y[1] - 8;
+    z1 = case_d - back_t + eps;
+    for (y = [y0 - 1.5, y0 + sbb_h])
+        translate([sbb_x1 - perf_t - 1.2 - tol, y, sbb_z0])
+            difference() {
+                cube([perf_t + 2.4 + tol, 1.5, z1 - sbb_z0]);
+                translate([1.2, -eps, -eps]) cube([perf_t + tol, 1.5 + 2 * eps, z1 - sbb_z0 - 1]);
+            }
+    // spacer between the two switches takes the button force
+    translate([sbb_x1, (side_btn_y[0] + side_btn_y[1]) / 2 - 2, sbb_z0])
+        cube([sw_h - 0.5, 4, z1 - sbb_z0]);
+}
+
 module back_shell() {
     difference() {
         handed() union() {
@@ -73,12 +96,14 @@ module back_shell() {
                 // power switch on the top edge
                 translate([slide_x - slide_slot_w / 2, case_h - wall - 1, slide_z - slide_slot_h / 2])
                     cube([slide_slot_w, wall + 2, slide_slot_h]);
+                side_button_holes();
             }
             lip();
             screw_tubes();
             pegs();
             sd_mount();
             switch_holder();
+            side_board_guides();
         }
         screw_holes();
         // engraved label on the back (outside handed() so it stays readable)

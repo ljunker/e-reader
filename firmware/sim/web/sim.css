@@ -67,8 +67,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 
 .device {
   position: relative;
-  width: calc(95.3 * var(--mm));
-  height: calc(136.8 * var(--mm));
+  width: calc(83.3 * var(--mm));
+  height: calc(130.5 * var(--mm));
   margin-left: calc(12 * var(--mm));   /* room for the side button labels */
   border-radius: calc(6 * var(--mm));
   background: linear-gradient(160deg, var(--case-hi), var(--case-lo));
@@ -83,8 +83,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 
 .window {
   position: absolute;
-  left: calc(21.25 * var(--mm));
-  top: calc(23.9 * var(--mm));
+  left: calc(9.25 * var(--mm));
+  top: calc(22.6 * var(--mm));
   width: calc(64.8 * var(--mm));
   height: calc(86 * var(--mm));
   padding: calc(.6 * var(--mm));
@@ -124,7 +124,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 }
 .front-btn {
   left: calc((var(--x) - 3.5) * var(--mm));
-  top: calc((136.8 - 13 - 3.5) * var(--mm));
+  top: calc((130.5 - 12.6 - 3.5) * var(--mm));
   width: calc(7 * var(--mm));
   height: calc(7 * var(--mm));
   border-radius: 50%;
@@ -141,7 +141,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 }
 .side-btn {
   left: calc(-1.4 * var(--mm));
-  top: calc((136.8 - var(--y) - 7) * var(--mm));
+  top: calc((130.5 - var(--y) - 7) * var(--mm));
   width: calc(2.2 * var(--mm));
   height: calc(14 * var(--mm));
   border-radius: calc(1.1 * var(--mm));
