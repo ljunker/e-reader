@@ -72,6 +72,24 @@ int batteryPercent() {
 
 bool usbPowered() { return digitalRead(PIN_VBUS_SENSE) == HIGH; }
 
+void lightSleep(uint32_t maxMs) {
+    uint64_t mask = Buttons::wakeMask();
+    for (int pin = 0; pin < 64; pin++)
+        if (mask & (1ULL << pin)) gpio_wakeup_enable(gpio_num_t(pin), GPIO_INTR_LOW_LEVEL);
+    gpio_wakeup_enable(gpio_num_t(PIN_VBUS_SENSE), GPIO_INTR_HIGH_LEVEL);
+    esp_sleep_enable_gpio_wakeup();
+    esp_sleep_enable_timer_wakeup(uint64_t(maxMs ? maxMs : 1) * 1000ULL);
+
+    esp_light_sleep_start();
+
+    // deep sleep sets its own sources: a timer left enabled would wake it
+    esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_TIMER);
+    esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_GPIO);
+    for (int pin = 0; pin < 64; pin++)
+        if (mask & (1ULL << pin)) gpio_wakeup_disable(gpio_num_t(pin));
+    gpio_wakeup_disable(gpio_num_t(PIN_VBUS_SENSE));
+}
+
 void deepSleep() {
     display.powerOff();
     Wire.end();

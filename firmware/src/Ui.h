@@ -28,6 +28,8 @@ public:
     void poll();
     // Wi-Fi or USB drive on: don't go to sleep.
     bool busy() const;
+    // Nothing to do until the next button: not busy, pages ahead all drawn.
+    bool idle() const;
     const char* openPath() const;
     uint32_t openPosition() const;
 

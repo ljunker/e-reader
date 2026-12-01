@@ -638,6 +638,12 @@ void Ui::poll() {
 
 bool Ui::busy() const { return catalogActive_ || wifishare::active() || usbdrive::active() || screen_ == Screen::UsbAsk; }
 
+bool Ui::idle() const {
+    if (busy()) return false;
+    uint32_t page;
+    return !(screen_ == Screen::Reader && book_ && pages_.wanted(book_->page(), book_->pageCount(), page));
+}
+
 // ---------- online library (OPDS) ----------
 
 static String sizeText(uint32_t bytes) {
