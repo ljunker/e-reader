@@ -7,7 +7,7 @@
 <text x='125' y='162' font-size='13' text-anchor='middle' font-weight='normal' fill='#222'>1500–2000 mAh</text>
 <text x='125' y='180' font-size='13' text-anchor='middle' font-weight='normal' fill='#222'>with protection</text>
 <rect x='330' y='70' width='140' height='70' rx='8' fill='#333' stroke='#333' stroke-width='2'/>
-<text x='400' y='100' font-size='14' text-anchor='middle' font-weight='bold' fill='#fff'>SS12D00</text>
+<text x='400' y='100' font-size='14' text-anchor='middle' font-weight='bold' fill='#fff'>1P2T switch</text>
 <text x='400' y='120' font-size='12' text-anchor='middle' font-weight='normal' fill='#ddd'>slide switch</text>
 <circle cx='370' cy='140' r='5' fill='#d9b44a' stroke='#333'/>
 <circle cx='400' cy='140' r='5' fill='#d9b44a' stroke='#333'/>

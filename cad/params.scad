@@ -182,9 +182,15 @@ bat_w = 60;  bat_l = 50;  bat_t = 6;
 bat_x0 = mod_x0 + (mod_w - bat_w) / 2 - 1.25;   // clear of the side board's posts
 bat_y0 = feather_y0 + feather_l + 2;   // above the Feather
 
-// slide switch SS12D00 on the TOP edge (bottom edge is full: USB-C, microSD)
-slide_x  = case_w - wall - spine - 12;
-slide_body = [8.8, 4.6, 4.6];   // x, y, z
-slide_slot_w = 5.0;  slide_slot_h = 2.4;
+// slide switch on the TOP edge (bottom edge is full: USB-C, microSD).
+// Large 1P2T switch (see BOM): body 12.7 × 6.6 mm, about 8.2 mm tall
+// without the 5 mm lever (13.2 mm with it). MEASURE YOURS and fix slide_body / slide_knob.
+// Its pins point into the case towards the battery: cut them to ≈ 2.5 mm.
+slide_body = [12.7, 8.2, 6.6];  // x (along the edge), y (into the case), z (thickness)
+slide_knob = [4.0, 3.0];        // lever cross-section: x, z
+slide_travel = 4.0;             // lever travel along x
+slide_x  = case_w - screw_inset - (boss_d + 1.5) / 2 - 1.2 - 2 * tol - slide_body[0] / 2;   // clear of the corner screw tube
+slide_slot_w = slide_knob[0] + slide_travel + 0.6;
+slide_slot_h = slide_knob[1] + 0.6;
 slide_z  = case_d - back_t - slide_body[2] / 2 - 0.2;
 

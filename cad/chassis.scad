@@ -29,6 +29,9 @@ module plate() {
         translate([0, 0, plate_z0]) linear_extrude(plate_t) plate_outline();
         // clear the screw bosses / tubes
         for (p = screw_pos) translate([p[0], p[1], -1]) cylinder(d = boss_d + 1, h = case_d + 2);
+        // notch for the power switch and its holder, which reach down past the plate's back
+        translate([slide_x - slide_body[0] / 2 - 1.2 - 0.4, case_h - wall - slide_body[1] - tol - 1.2 - 0.4, -1])
+            cube([slide_body[0] + 2.4 + 2 * tol + 0.8, slide_body[1] + tol + 1.2 + 0.4 + wall, case_d]);
         // no wire openings: the display's pads are near the plate's top edge,
         // their wires run around it to the back
         // weight / material saving windows under the battery
