@@ -108,8 +108,7 @@ function setState(s, text) {
     awake: 'Awake', busy: 'Refreshing the display…', sleep: 'Deep sleep: press any button to wake it', off: 'Off',
   }[s];
   const ov = $('#overlay');
-  if (s === 'sleep') { ov.hidden = false; ov.textContent = 'Deep sleep\nany button wakes the reader'; }
-  else if (s === 'off') { ov.hidden = false; ov.textContent = text || 'Off'; }
+  if (s === 'off') { ov.hidden = false; ov.textContent = text || 'Off'; }
   else ov.hidden = true;
 }
 
