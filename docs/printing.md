@@ -7,7 +7,7 @@ Every part fits the A1 mini's 180 × 180 mm plate (the largest, the bezel and ba
 2. Run `make -C cad` — it exports the STLs to `cad/stl/` and runs the collision check.
    The back shell carries an engraved label, `e-reader` by default. Change `label` in `cad/params.scad`
    (`""` for none), or set it for one build: `make -C cad LABEL="Night Reader"` (no apostrophes or quotes in the text).
-3. Print **`fit_test.stl`** (front face + display ribs, ~20 min). Drop the display in: the active area must be centred in the window and the module must slide in without force. Adjust `active_off_*`, `window_margin` or `gap`, then re-export.
+3. Print **`fit_test.stl`** (front face + display ribs, ~20 min). Drop the display in: the active area must be centred in the window and the module must slide in without force. The panel offsets are estimated from photos, so expect to adjust `active_edge` (narrow side) and `panel_off_y`, `window_margin` or `gap`, then re-export.
 
    ![Fit test: front face with window and display ribs, seen from the back](img/fit-test.png)
 

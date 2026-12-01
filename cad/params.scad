@@ -8,7 +8,8 @@
 //
 //  !!! MEASURE YOUR DISPLAY MODULE WITH CALIPERS AND FIX THE "disp_*" VALUES !!!
 //  Defaults come from Waveshare's drawing (driver board 103.0 × 78.5,
-//  raw panel 90.1 × 77.0 × 1.18, active area 84.8 × 63.6).
+//  raw panel 90.1 × 77.0 × 1.18, active area 84.8 × 63.6) and from photos of
+//  the module (offsets estimated, ± 1–2 mm): print fit_test.stl first.
 // =====================================================================
 
 $fn = 48;
@@ -24,19 +25,25 @@ mod_pcb_t    = 1.6;
 panel_w      = 77.0;
 panel_h      = 90.1;
 panel_t      = 1.2;
-// Panel position on the board, from the board's bottom-left corner.
-// On the Waveshare module the extra ~13 mm of board (driver chip, FPC, header)
-// is on one short side; we put that side at the TOP of the reader.
+mod_t        = 4.0;   // panel + tape + board, measured on the module
+panel_tape   = mod_t - panel_t - mod_pcb_t;   // adhesive layer between panel and board
+// Panel position on the board, from the board's bottom-left corner (seen from
+// the back). The board sticks out ~6.5 mm past the glass at the top and the
+// bottom; the pin pads are in the top strip, the side-entry connector in the
+// bottom one. The panel's wide inactive strip (~12 mm, where its flex cable
+// leaves and folds to the back) is on the long side at high X, the grip side.
 panel_off_x  = (mod_w - panel_w) / 2;
-panel_off_y  = 0.5;
+panel_off_y  = (mod_h - panel_h) / 2;
 // Active (visible pixel) area, from the board's bottom-left corner.
 active_w     = 63.6;
 active_h     = 84.8;
-active_off_x = (mod_w - active_w) / 2;
-active_off_y = panel_off_y + 2.6;
-// Height of the tallest part on the back of the display board (connector
-// housing, capacitors). Pin header should be removed or bent flat.
-mod_back_clear = 3.0;
+active_edge  = 1.5;   // inactive glass on the narrow long side (low X); estimated
+active_off_x = panel_off_x + active_edge;
+active_off_y = panel_off_y + (panel_h - active_h) / 2;
+// Height of the tallest part on the back of the display board (chips, the
+// flex cable's ZIF socket). The 6 mm side-entry connector, the pin header and
+// the four 6 mm corner standoffs (with their screws) must come off.
+mod_back_clear = 2.5;
 
 window_margin = 0.6;  // extra opening around the active area
 window_chamfer = 1.2; // 45° chamfer on the front edge of the window
@@ -63,24 +70,24 @@ wall         = 2.0;   // side wall
 front_t      = 1.6;   // front face thickness
 back_t       = 1.6;   // back face thickness
 gap          = 0.4;   // gap around the display module
-chin         = 17;    // space below the display for the button row
-top_margin   = 5.7;   // space above the display: the top screw bosses (wall + top_margin ≥ screw_inset + boss_d / 2 + 0.2)
+btn_strip    = 17;    // space above the display for the button row
+bottom_margin = 5.7;  // space below the display: the bottom screw bosses (wall + bottom_margin ≥ screw_inset + boss_d / 2 + 0.2)
 spine        = 0;     // extra width on the grip side; 0: the side buttons sit behind the display
 case_r       = 6;     // corner radius (plan view)
 edge_r       = 1.2;   // rounding of the front edge
 
 case_w = wall + gap + mod_w + gap + spine + wall;
-case_h = wall + chin + gap + mod_h + gap + top_margin + wall;
-case_d = 17;
+case_h = wall + bottom_margin + gap + mod_h + gap + btn_strip + wall;
+case_d = 17.7;
 
-split_z = 7.5;        // bezel is z ∈ [0, split_z], back shell is z ∈ [split_z, case_d]
+split_z = 7.8;        // bezel is z ∈ [0, split_z], back shell is z ∈ [split_z, case_d]
 lip_h   = 2.0;        // alignment lip of the back shell reaching into the bezel
 lip_t   = 1.0;
 
 // display module position (bottom-left of the board)
 mod_x0 = wall + gap;
-mod_y0 = wall + chin + gap;
-mod_z0 = front_t + panel_t;          // front of the display board
+mod_y0 = wall + bottom_margin + gap;
+mod_z0 = front_t + panel_t + panel_tape;   // front of the display board
 mod_z1 = mod_z0 + mod_pcb_t;         // back of the display board
 
 // ---------- screws (M2 + heat-set inserts in the bezel) ----------
@@ -107,8 +114,8 @@ cap_flange_d = 10.0;
 cap_flange_t = 1.0;
 cap_travel  = 0.3;   // pre-load gap between cap and switch
 btn_pitch   = 16;
-btn_y       = wall + chin - 1.2 - cap_flange_d / 2 - 0.2;   // as high as the bezel's display ribs allow (board clears the screw tube)
-btn_cx      = mod_x0 + mod_w / 2 + 14;   // towards the grip, leaves room for the Feather; tied to the display so it does not move with spine
+btn_y       = case_h - (wall + btn_strip - 1.2 - cap_flange_d / 2 - 0.2);   // as low as the bezel's display ribs allow (board clears the screw tube)
+btn_cx      = mod_x0 + active_off_x + active_w / 2;   // centred over the window
 // Left to right seen from the screen: MENU, OK, BACK (X points left from the front).
 // The right-handed (mirrored) case swaps them; wire by position, see wiring.md.
 front_btn_x = [btn_cx + btn_pitch, btn_cx, btn_cx - btn_pitch];   // MENU, OK, BACK
@@ -165,9 +172,9 @@ sd_z0 = sd_z1 - sd_t;                      // front of the SD PCB (socket side)
 sd_slot_w = 14.0;  sd_slot_h = 2.6;
 sd_slot_z = sd_z0 - 1.0;
 
-// LiPo
-bat_w = 50;  bat_l = 60;  bat_t = 6;
-bat_x0 = mod_x0 + (mod_w - bat_w) / 2;
+// LiPo, lying crosswise: lengthwise it would reach under the front button board
+bat_w = 60;  bat_l = 50;  bat_t = 6;
+bat_x0 = mod_x0 + (mod_w - bat_w) / 2 - 1.25;   // clear of the side board's posts
 bat_y0 = feather_y0 + feather_l + 2;   // above the Feather
 
 // slide switch SS12D00 on the TOP edge (bottom edge is full: USB-C, microSD)
@@ -176,6 +183,3 @@ slide_body = [8.8, 4.6, 4.6];   // x, y, z
 slide_slot_w = 5.0;  slide_slot_h = 2.4;
 slide_z  = case_d - back_t - slide_body[2] / 2 - 0.2;
 
-// ---------- chassis details ----------
-// Opening in the plate over the display's connector / driver area (measure!)
-conn_cut = [mod_w - 16, 18];      // w, h; placed at the top of the module

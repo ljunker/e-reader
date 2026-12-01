@@ -28,7 +28,7 @@ module front_button_holes() {
 // Ribs that locate the display module in X/Y; gaps keep it removable.
 module display_ribs() {
     rib_t = 1.2;
-    rib_h = panel_t + mod_pcb_t;
+    rib_h = mod_z1 - front_t;
     z0 = front_t - eps;
     x0 = mod_x0 - gap;  x1 = mod_x0 + mod_w + gap;
     y0 = mod_y0 - gap;  y1 = mod_y0 + mod_h + gap;

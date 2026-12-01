@@ -1,9 +1,11 @@
 #pragma once
 
-// Display mounted with the flex cable at the top of the case -> portrait.
-// If the picture is upside down, use 3 instead of 1.
-#define DISPLAY_ROTATION_PORTRAIT  1
-#define DISPLAY_ROTATION_LANDSCAPE 0
+// The panel's flex cable (its wide inactive strip) is on the grip side of the
+// case: left seen from the front with left_handed = true in cad/params.scad,
+// which is GxEPD2 rotation 3. Right-handed case: 1 and 0.
+// If the picture is upside down, swap 3 <-> 1 (and 2 <-> 0).
+#define DISPLAY_ROTATION_PORTRAIT  3
+#define DISPLAY_ROTATION_LANDSCAPE 2
 
 // Full refresh after this many fast (partial) refreshes to clear ghosting.
 #define FULL_REFRESH_EVERY 6

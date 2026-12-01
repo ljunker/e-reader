@@ -33,8 +33,8 @@ module screw_holes() {
 }
 
 // Pegs that press the chassis plate (and with it the display) forward.
-// The top two sit outside the plate's connector opening and beside the battery.
-peg_pos = [[mod_x0 + 4, mod_y0 + mod_h - 6], [mod_x0 + mod_w - 4, mod_y0 + mod_h - 6],
+// The top two sit beside the battery, on the display board's top strip.
+peg_pos = [[mod_x0 + 4, mod_y0 + mod_h - 2.5], [mod_x0 + mod_w - 4, mod_y0 + mod_h - 2.5],
            [mod_x0 + mod_w - 14, bat_y0 - 10], [feather_x0 + feather_w + 8, bat_y0 - 10]];
 module pegs() {
     for (p = peg_pos) translate([p[0], p[1], plate_z1 + tol])

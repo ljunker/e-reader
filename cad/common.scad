@@ -46,8 +46,9 @@ module oval(l, w, depth) {
 module display_dummy() {
     handed() {
         color("darkgreen") translate([mod_x0, mod_y0, mod_z0]) cube([mod_w, mod_h, mod_pcb_t]);
-        color("whitesmoke") translate([mod_x0 + panel_off_x, mod_y0 + panel_off_y, front_t]) cube([panel_w, panel_h, panel_t]);
-        color("gray") translate([mod_x0 + 4, mod_y0 + mod_h - 18, mod_z1]) cube([mod_w - 8, 14, mod_back_clear]);
+        color("whitesmoke") translate([mod_x0 + panel_off_x, mod_y0 + panel_off_y, front_t]) cube([panel_w, panel_h, mod_z0 - front_t]);
+        // chips, ZIF socket and the folded flex cable on the back (estimated from photos)
+        color("gray") translate([mod_x0 + 10, mod_y0 + 12, mod_z1]) cube([mod_w - 20, mod_h - 24, mod_back_clear]);
     }
 }
 

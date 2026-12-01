@@ -50,10 +50,15 @@ and [`firmware/include/pins.h`](../firmware/include/pins.h).
 
 ## 2. Prepare the display module
 
-- Remove (desolder or clip) the straight pin header on the back if it is fitted, and solder thin silicone wires
-  directly to the pads. Keep the side-entry connector only if `mod_back_clear` in `params.scad` allows it.
+- Unscrew the four corner standoffs with their screws: the case holds the module by its edges, and the
+  6 mm standoffs would not fit behind it.
+- Desolder the white side-entry connector and the straight pin header if fitted (both 6 mm tall; the case
+  leaves `mod_back_clear` = 2.5 mm behind the board). Solder thin silicone wires directly to the pads in the
+  board strip that goes to the **top** of the case.
 - Stick 1 mm foam tape on the back of the board where the chassis feet press (near the corners).
-- Leave the wires about 12 cm long; they run through the opening in the chassis plate to the board.
+  Keep the feet off the flex cable on the grip side.
+- Leave the wires about 12 cm long; they leave the board at its top edge and run around the chassis plate
+  to the Feather.
 
 ---
 
@@ -86,7 +91,7 @@ and [`firmware/include/pins.h`](../firmware/include/pins.h).
 
 ![Step 2: button caps in their holes](img/step-2.png)
 
-1. Drop the 3 round caps into the holes below the window, flange inwards.
+1. Drop the 3 round caps into the holes above the window, flange inwards.
    (The 2 oval side caps go into the back shell in step 6.)
 
 **Check:** every cap moves freely. If one sticks, raise `hole_tol` to 0.3–0.35 mm and reprint the caps.
@@ -104,8 +109,9 @@ and [`firmware/include/pins.h`](../firmware/include/pins.h).
 ![Step 4: display face-down onto the ribs](img/step-4.png)
 
 1. Remove the panel's protective film if you like (or leave it on until the end).
-2. Lay the display face-down between the ribs, **connector and driver area at the top**.
-3. Lead its wires out at the top.
+2. Lay the display face-down between the ribs, **pads with the wires at the top**, the panel's flex cable on the
+   grip side (left seen from the front with `left_handed = true`).
+3. Lead its wires out at the top, past the front button board.
 
 **Check:** the active area is centred in the window (the fit test from [printing.md](printing.md) told you this already).
 
@@ -115,7 +121,7 @@ and [`firmware/include/pins.h`](../firmware/include/pins.h).
 
 1. Screw the FeatherS3[D] onto the chassis standoffs (3 × M2 × 4 self-tapping; the board has holes at both USB-C corners and one at the far end), **USB-C towards the bottom edge**.
 2. Put the battery into its pocket, leads towards the board. Kapton tape between battery and anything sharp.
-3. Wire everything (sections 1 and 3); route the front board's wires through the slot in the plate.
+3. Wire everything (sections 1 and 3); the display's and the front board's wires come around the plate's top edge.
 4. Place the chassis onto the display: its feet rest on the foam tape, the tongue under the board rests on the front face.
 
 **Check:** no wire lies under a foot or between the plate and the display.

@@ -6,5 +6,5 @@ include <common.scad>
 
 intersection() {
     bezel();
-    translate([-1, -1, -1]) cube([case_w + 2, case_h + 2, 1 + front_t + panel_t + mod_pcb_t]);
+    translate([-1, -1, -1]) cube([case_w + 2, case_h + 2, 1 + mod_z1]);
 }

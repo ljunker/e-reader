@@ -57,16 +57,15 @@ function paint(fill) {
   ctx.putImageData(glass, 0, 0);
 }
 
-// Panel RAM is 400 × 300 (landscape). The module sits with its flex cable at
-// the top of the case, so GxEPD2 rotation 1 is upright portrait here:
-// screen (x, y) = panel (399 - y, x).
+// Panel RAM is 400 × 300 (landscape). The module sits with its flex cable on
+// the left (the grip side), so GxEPD2 rotation 3 is upright portrait here:
+// screen (x, y) = panel (y, 299 - x).
 // What the glass shows after a refresh: one level (0 black .. 3 white) per
 // panel pixel; a partial refresh keeps the grays it did not touch.
 function levelsToScreen(levels) {
   const px = new Uint8Array(300 * 400);
   for (let y = 0; y < 400; y++) {
-    const panelX = PANEL_W - 1 - y;
-    for (let x = 0; x < 300; x++) px[y * 300 + x] = levels[x * PANEL_W + panelX];
+    for (let x = 0; x < 300; x++) px[y * 300 + x] = levels[(299 - x) * PANEL_W + y];
   }
   return px;
 }

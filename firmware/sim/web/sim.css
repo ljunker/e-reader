@@ -83,8 +83,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 
 .window {
   position: absolute;
-  left: calc(9.25 * var(--mm));
-  top: calc(22.6 * var(--mm));
+  left: calc(14.45 * var(--mm));   /* the panel's wide inactive strip is on the grip side */
+  top: calc(27.9 * var(--mm));
   width: calc(64.8 * var(--mm));
   height: calc(86 * var(--mm));
   padding: calc(.6 * var(--mm));
@@ -124,7 +124,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 }
 .front-btn {
   left: calc((var(--x) - 3.5) * var(--mm));
-  top: calc((130.5 - 12.6 - 3.5) * var(--mm));
+  top: calc((130.5 - 117.9 - 3.5) * var(--mm));   /* btn_y in params.scad, above the display */
   width: calc(7 * var(--mm));
   height: calc(7 * var(--mm));
   border-radius: 50%;
