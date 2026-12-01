@@ -265,6 +265,16 @@ esp_err_t esp_sleep_enable_ext1_wakeup(uint64_t mask, esp_sleep_ext1_wakeup_mode
     return 0;
 }
 
+esp_err_t esp_sleep_enable_timer_wakeup(uint64_t) { return 0; }
+esp_err_t esp_sleep_enable_gpio_wakeup() { return 0; }
+esp_err_t esp_sleep_disable_wakeup_source(esp_sleep_source_t) { return 0; }
+
+// The page polls the buttons anyway; a short pause keeps it responsive.
+esp_err_t esp_light_sleep_start() {
+    delay(5);
+    return 0;
+}
+
 // The page keeps the RTC memory and starts a fresh instance of the firmware
 // when a wake-up button goes down, like the chip's reset after deep sleep.
 void esp_deep_sleep_start() {

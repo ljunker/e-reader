@@ -69,7 +69,7 @@ and String/FS from the arduino-esp32 core, to WebAssembly. Only the hardware und
   `serve.py`'s `/proxy`, so real catalogs (your Calibre server, Gutenberg) work too. "Edit opds.txt" changes the list.
 - **Battery:** a simulated MAX17048 on I2C, set with the slider.
 
-Not simulated: radio, real USB/sector access, RAM/PSRAM limits and the speed of the ESP32-S3 (EPUB conversion is
+Not simulated: light sleep between page turns (a short pause instead), radio, real USB/sector access, RAM/PSRAM limits and the speed of the ESP32-S3 (EPUB conversion is
 much faster in the browser).
 
 ## EPUB on the device

@@ -59,6 +59,14 @@ void loop() {
     }
     ui.poll();
     if (ui.busy()) lastActivity = millis();   // no sleep while Wi-Fi or the USB drive is on
-    if (ui.takeSleepRequest() || (millis() - lastActivity > SLEEP_AFTER_MS && !buttons.anyDown())) goToSleep();
-    delay(5);
+    uint32_t idleFor = millis() - lastActivity;
+    if (ui.takeSleepRequest() || (idleFor > SLEEP_AFTER_MS && !buttons.anyDown())) goToSleep();
+
+    // Between page turns: light sleep until a button, USB power or the deep-
+    // sleep timeout. With USB power the drive and serial console need the
+    // CPU awake, and a held button needs polling for debounce and long press.
+    if (ui.idle() && !buttons.anyDown() && !power::usbPowered() && idleFor < SLEEP_AFTER_MS)
+        power::lightSleep(SLEEP_AFTER_MS - idleFor);
+    else
+        delay(5);
 }

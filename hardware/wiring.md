@@ -69,6 +69,11 @@ The charge comes from the on-board **MAX17048** fuel gauge over I2C. It sits on 
 deep sleep, so it keeps counting while the reader sleeps. IO34 is high while USB-C supplies 5 V
 (computer or charger); the reader shows a `+` after the battery percentage then.
 
+Between page turns the ESP32-S3 sits in **light sleep**: any button (low level) or 5 V on IO34 (high level)
+wakes it in well under a millisecond, with RAM, PSRAM and open files intact. It stays awake while a button is
+held, a page ahead is still being drawn, Wi-Fi or the USB drive is on, or USB-C supplies power. After 3 minutes
+without a button it goes into deep sleep as before.
+
 ## Diagram
 
 ```
