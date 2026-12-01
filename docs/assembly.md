@@ -61,11 +61,12 @@ and [`firmware/include/pins.h`](../firmware/include/pins.h).
 
 ![Front and side button boards, solder side](img/wiring-buttons.svg)
 
-- **Front:** a strip of perfboard (≈ 44 × 14 mm) with 3 tactile switches 16 mm apart, switches facing the front.
+- **Front:** a strip of perfboard (≈ 44 × 10 mm) with 3 tactile switches 16 mm apart, switches facing the front.
   Seen from the front they read **MENU · OK · BACK** from left to right; from the solder side it is the other way round.
-- **Side:** a strip (≈ 55 × 7 mm) with 2 switches, **PREV** upper and **NEXT** lower, at the distance printed by
+- **Side:** a strip (≈ 55 × 6 mm) with 2 switches, **PREV** upper and **NEXT** lower, at the distance printed by
   `echo(side_btn_y)` in OpenSCAD (default ≈ 24.7 mm). It sits on the grip edge: left with `left_handed = true`
-  in `params.scad`, right with `false`.
+  in `params.scad`, right with `false`. It is held by the back shell, behind the chassis plate, so the case is
+  no wider than the display board.
 - One common GND wire per board, one signal wire per button. Use two diagonally opposite legs of each switch.
 
 ---
@@ -86,16 +87,15 @@ and [`firmware/include/pins.h`](../firmware/include/pins.h).
 ![Step 2: button caps in their holes](img/step-2.png)
 
 1. Drop the 3 round caps into the holes below the window, flange inwards.
-2. Put the 2 oval caps into the slots on the grip edge, flange inwards.
+   (The 2 oval side caps go into the back shell in step 6.)
 
 **Check:** every cap moves freely. If one sticks, raise `hole_tol` to 0.3–0.35 mm and reprint the caps.
 
-### Step 3 – Button boards
+### Step 3 – Front button board
 
-![Step 3: front and side button boards in their slotted posts](img/step-3.png)
+![Step 3: front button board in its slotted posts](img/step-3.png)
 
 1. Slide the front board into the two slotted posts, switches towards the caps. It rests on the two spacers.
-2. Slide the side board into its posts on the grip edge, PREV at the top.
 
 **Check:** press each cap — you feel and hear a click, and the cap springs back.
 
@@ -115,22 +115,24 @@ and [`firmware/include/pins.h`](../firmware/include/pins.h).
 
 1. Screw the FeatherS3[D] onto the chassis standoffs (3 × M2 × 4 self-tapping; the board has holes at both USB-C corners and one at the far end), **USB-C towards the bottom edge**.
 2. Put the battery into its pocket, leads towards the board. Kapton tape between battery and anything sharp.
-3. Wire everything (sections 1 and 3); route the wires through the slots in the plate.
+3. Wire everything (sections 1 and 3); route the front board's wires through the slot in the plate.
 4. Place the chassis onto the display: its feet rest on the foam tape, the tongue under the board rests on the front face.
 
 **Check:** no wire lies under a foot or between the plate and the display.
 
-### Step 6 – Back shell: microSD and power switch
+### Step 6 – Back shell: side buttons, microSD and power switch
 
-![Step 6: back shell, inside up, with microSD breakout and slide switch](img/step-6.png)
+![Step 6: back shell, inside up, with side buttons, microSD breakout and slide switch](img/step-6.png)
 
 The back shell is shown turned over, inside up.
 
-1. Stick the SD breakout onto its posts (double-sided tape), **card slot towards the bottom edge**, against the back stop.
-2. Push the slide switch into its holder at the top edge, lever through the slot.
-3. Solder the switch in series with battery + (see the power diagram in section 1).
+1. Put the 2 oval caps into the slots on the grip edge, flange inwards, and slide the side board into its posts
+   behind them, switches towards the caps, PREV at the top. Wire it to the Feather before the shell goes on.
+2. Stick the SD breakout onto its posts (double-sided tape), **card slot towards the bottom edge**, against the back stop.
+3. Push the slide switch into its holder at the top edge, lever through the slot.
+4. Solder the switch in series with battery + (see the power diagram in section 1).
 
-**Check:** a card slides in through the slot in the bottom edge and clicks into the socket.
+**Check:** both side caps click and spring back; a card slides in through the slot in the bottom edge and clicks into the socket.
 
 ### Step 7 – Close the case
 

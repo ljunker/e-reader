@@ -25,12 +25,6 @@ module front_button_holes() {
     }
 }
 
-module side_button_holes() {
-    for (y = side_btn_y)
-        translate([case_w - wall - eps, y, side_btn_z]) rotate([0, 90, 0])
-            oval(side_cap_l + hole_tol, side_cap_w + hole_tol, wall + 2 * eps);
-}
-
 // Ribs that locate the display module in X/Y; gaps keep it removable.
 module display_ribs() {
     rib_t = 1.2;
@@ -65,20 +59,6 @@ module front_board_guides() {
         cube([3, 6, fbb_z0 - front_t]);
 }
 
-// Slotted posts for the side button board (board in the YZ plane, switches face +X).
-module side_board_guides() {
-    y0 = side_btn_y[1] - 8;
-    for (y = [y0 - 1.5, y0 + sbb_h])
-        translate([sbb_x1 - perf_t - 1.2 - tol, y, front_t - eps])
-            difference() {
-                cube([perf_t + 2.4 + tol, 1.5, split_z - front_t]);
-                translate([1.2, -eps, -eps]) cube([perf_t + tol, 1.5 + 2 * eps, split_z]);
-            }
-    // spacer between the two switches
-    translate([sbb_x1, (side_btn_y[0] + side_btn_y[1]) / 2 - 2, front_t - eps])
-        cube([sw_h - 0.5, 4, split_z - front_t - 1]);
-}
-
 module bosses() {
     for (p = screw_pos) translate([p[0], p[1], front_t - eps])
         cylinder(d = boss_d, h = split_z - front_t + eps);
@@ -93,11 +73,9 @@ module bezel() {
                     rbox_inset(wall, front_t, split_z + eps);
                     window_cut();
                     front_button_holes();
-                    side_button_holes();
                 }
                 display_ribs();
                 front_board_guides();
-                side_board_guides();
                 bosses();
             }
             for (p = screw_pos) translate([p[0], p[1], split_z - insert_l]) cylinder(d = insert_d, h = insert_l + 1);

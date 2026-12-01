@@ -26,16 +26,19 @@ module printed() {
 module electronics() {
     display_dummy();
     translate([0, 0, explode]) { feather_dummy(); battery_dummy(); }
-    translate([0, 0, 2 * explode]) sd_dummy();
-    buttons_dummy();
+    translate([0, 0, 2 * explode]) { sd_dummy(); side_buttons_dummy(); }
+    front_buttons_dummy();
 }
 
 module view() { printed(); electronics(); }
 
 // Button caps in their holes (flange behind the front face / side wall).
-module caps_placed() {
+module front_caps_placed() {
+    handed() for (x = front_btn_x) translate([x, btn_y, front_t + cap_flange_t]) mirror([0, 0, 1]) front_cap();
+}
+
+module side_caps_placed() {
     handed() {
-        for (x = front_btn_x) translate([x, btn_y, front_t + cap_flange_t]) mirror([0, 0, 1]) front_cap();
         for (y = side_btn_y) translate([case_w - wall - cap_flange_t, y, side_btn_z]) rotate([0, 90, 0]) side_cap();
     }
 }
@@ -46,11 +49,11 @@ function pc(n, c) = n == step ? "darkorange" : c;
 // Parts added in assembly step n, in assembly position.
 module step_parts(n) {
     if (n == 1) { color(pc(1, "dimgray")) bezel(); inserts_dummy(); }
-    if (n == 2) color(pc(2, "dimgray")) caps_placed();
-    if (n == 3) buttons_dummy();
+    if (n == 2) color(pc(2, "dimgray")) front_caps_placed();
+    if (n == 3) front_buttons_dummy();
     if (n == 4) display_dummy();
     if (n == 5) { color(pc(5, "lightgray")) chassis(); feather_dummy(); battery_dummy(); }
-    if (n == 6) { color(pc(6, "dimgray")) back_shell(); sd_dummy(); slide_dummy(); }
+    if (n == 6) { color(pc(6, "dimgray")) back_shell(); sd_dummy(); slide_dummy(); color(pc(6, "dimgray")) side_caps_placed(); side_buttons_dummy(); }
     if (n == 7) screws_dummy();
 }
 
