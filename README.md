@@ -16,8 +16,8 @@ It reads books in portrait at 300 × 400, sleeps between page turns and runs for
 ## Repository
 | Folder | What's inside |
 |---|---|
-| [`hardware/`](hardware) | [Bill of materials](hardware/BOM.md), [wiring](hardware/wiring.md) |
-| [`cad/`](cad) | OpenSCAD case: `params.scad` holds every dimension; `make` exports STLs and runs a collision check |
+| [`hardware/`](hardware) | [Bill of materials](hardware/BOM.md), [wiring](hardware/wiring.md); [perfboard variant](hardware/perfboard.md) (module as it comes, one perfboard, 93 × 113 × 17 mm) |
+| [`cad/`](cad) | OpenSCAD case: `params.scad` holds every dimension; `make` exports STLs and runs a collision check. [`cad/perfboard/`](cad/perfboard): the perfboard variant |
 | [`firmware/`](firmware) | PlatformIO project (Arduino on ESP32-S3) |
 | [`tools/converter/`](tools/converter) | `xtconvert`: PDF / CBZ / images → `.xtp` |
 | [`docs/`](docs) | [Assembly](docs/assembly.md), [printing](docs/printing.md) |
