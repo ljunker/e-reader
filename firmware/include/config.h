@@ -4,8 +4,15 @@
 // case: left seen from the front with left_handed = true in cad/params.scad,
 // which is GxEPD2 rotation 3. Right-handed case: 1 and 0.
 // If the picture is upside down, swap 3 <-> 1 (and 2 <-> 0).
+// DISPLAY_TURNED (env feathers3d-perfboard): the module is built in turned by 180° (cad/perfboard,
+// its socket at the top), which puts the flex cable on the narrow side: 1 and 0.
+#ifdef DISPLAY_TURNED
+#define DISPLAY_ROTATION_PORTRAIT  1
+#define DISPLAY_ROTATION_LANDSCAPE 0
+#else
 #define DISPLAY_ROTATION_PORTRAIT  3
 #define DISPLAY_ROTATION_LANDSCAPE 2
+#endif
 
 // Full refresh after this many fast (partial) refreshes to clear ghosting.
 #define FULL_REFRESH_EVERY 6
