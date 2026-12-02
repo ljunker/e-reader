@@ -13,7 +13,10 @@ The board breaks out 21 GPIOs; SDA and SCL are shared with the fuel gauge, so 19
 19 signals below. Buttons and card detect sit on RTC GPIOs (IO0–IO21), so any button wakes the reader
 from deep sleep. The octal-PSRAM pins of other S3 modules (IO33–IO37) are free on this board.
 
-## Display (Waveshare 4.2" V2, 9-pin header)
+## Display (Waveshare 4.2" V2, the module's own 9-wire cable)
+
+The cable stays in the module's white PH2.0 socket. On the breadboard its Dupont ends plug straight in; for the
+case they are cut off and the wires soldered to the perfboard (see [Perfboard](#perfboard) below).
 
 | Display pin | Board pin | Notes |
 |---|---|---|
@@ -47,11 +50,11 @@ The six SDIO pins are next to each other on the 16-pin header (17 … 5).
 
 | Button | Board pin | Position on case |
 |---|---|---|
-| PREV | 11 (IO11) | grip side (left, or right if `left_handed = false`), upper |
+| PREV | 11 (IO11) | grip side (left seen from the front), upper |
 | NEXT | 10 (IO10) | grip side, lower |
-| MENU | 7 (IO7) | top edge, 1st next to the power switch |
+| MENU | 7 (IO7) | top edge, 1st from the grip side |
 | OK   | 1 (IO1) | top edge, 2nd (middle) |
-| BACK | 0 (IO0) | top edge, 3rd |
+| BACK | 0 (IO0) | top edge, 3rd, next to the display's socket (the power switch is on the socket's other side) |
 
 Each switch: one leg to its GPIO, the other to GND. No external resistors needed.
 IO0 is also the board's BOOT button: holding **BACK while pressing RESET** starts the ROM bootloader,
@@ -60,10 +63,13 @@ so the firmware can be flashed with the case closed even if the app does not sta
 ## Power
 
 ```
-LiPo + ──[slide switch]── board BAT connector +
-LiPo − ─────────────────── board BAT connector −
+LiPo + ──[slide switch]── board BAT pin (perfboard: BAT+ landing pad)
+LiPo − ─────────────────── GND (perfboard: GND rail)
 USB-C on the board charges the battery and is the USB mass-storage port.
 ```
+
+On the breadboard the battery can go into the board's JST connector instead. **Check polarity** first: JST
+plugs exist with both.
 
 The charge comes from the on-board **MAX17048** fuel gauge over I2C. It sits on LDO1, which stays on in
 deep sleep, so it keeps counting while the reader sleeps. IO34 is high while USB-C supplies 5 V
@@ -96,3 +102,40 @@ without a button it goes into deep sleep as before.
                   ┤3V3.2 (LDO2, unused)                         │
                   └─────────────────────────────────────────────┘
 ```
+
+## Perfboard
+
+In the case, the FeatherS3[D], the microSD board and the battery sit on one perfboard right behind the display
+module, between its standoffs. The diagrams are drawn by `make -C cad svg` from the same numbers as the CAD model
+(`cad/wiring.scad`).
+
+![Inside view with all wires](../docs/img/layout.svg)
+
+![Perfboard, both sides](../docs/img/perfboard.svg)
+
+Every wire from outside ends on a **landing pad** (red ring in the diagram):
+- **Column 1**, left of the Feather's 12-pin header: BAT+, PREV, NEXT, MENU, OK, EPD BUSY, EPD PWR. A solder
+  bridge underneath joins each pad to the Feather pin beside it.
+- **Row 20**, just above the Feather: EPD VCC, BACK, EPD CLK, DIN, RST, CS, DC. Enamelled wire underneath runs
+  from each pad to its pin on the 16-pin header. Each wire goes left under the Feather to its own column, then
+  up, so these never cross.
+- **GND rail** on row 22: a bare tinned wire underneath. The GND wires of the display, the buttons and the
+  battery end on it.
+
+**Underneath**, enamelled wire (0.2 mm) also runs from the microSD header to the Feather. The SD board's pin
+order does not match the Feather's. Six of these wires cross each other: fine for insulated enamelled wire,
+and `cad/layout.py` lists them. No wire runs over a pad that is not its own; `layout.py` checks that.
+
+### Cable routes on the component side
+
+| From | Route | To |
+|---|---|---|
+| Display cable (9 wires) | plugs into the white socket, bends back over it, runs down left of the battery | row 20 (VCC, CLK, DIN, RST, CS, DC), column 1 (BUSY, PWR), GND rail |
+| MENU, OK, BACK | from the switches' legs over the module's top edge, then left above the battery | column 1 (MENU, OK), row 20 (BACK), GND rail |
+| PREV, NEXT | up the grip pocket, under the battery's overhang, then left above the battery | column 1, GND rail |
+| Battery + | from the battery's top-left corner to the power switch's middle leg | |
+| Power switch, outer leg | down the channel left of the Feather | BAT+ (column 1, row 5) |
+| Battery − | straight down beside the battery | GND rail |
+
+The **channel left of the Feather** (columns 0–1) carries everything that goes to column 1. **Keep the circles
+marked "peg" free**: the lid presses there. Stranded wire 0.08 mm² (28–30 AWG).

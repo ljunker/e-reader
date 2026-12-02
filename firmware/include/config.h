@@ -1,11 +1,10 @@
 #pragma once
 
-// The panel's flex cable (its wide inactive strip) is on the grip side of the
-// case: left seen from the front with left_handed = true in cad/params.scad,
-// which is GxEPD2 rotation 3. Right-handed case: 1 and 0.
-// If the picture is upside down, swap 3 <-> 1 (and 2 <-> 0).
-#define DISPLAY_ROTATION_PORTRAIT  3
-#define DISPLAY_ROTATION_LANDSCAPE 2
+// The module is built in turned by 180° (its white socket at the top of the case), which puts the
+// panel's flex cable on the narrow side, right seen from the front: GxEPD2 rotation 1.
+// If the picture is upside down, swap 1 <-> 3 (and 0 <-> 2).
+#define DISPLAY_ROTATION_PORTRAIT  1
+#define DISPLAY_ROTATION_LANDSCAPE 0
 
 // Full refresh after this many fast (partial) refreshes to clear ghosting.
 #define FULL_REFRESH_EVERY 6
