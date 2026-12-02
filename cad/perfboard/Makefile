@@ -22,8 +22,11 @@ stl/fit_test.stl: tub.scad
 stl/lid.stl: $(if $(LABEL),FORCE)
 FORCE:
 
-check: $(SRC) tub.scad lid.scad buttons.scad check.py
+# Collisions and one-piece parts (check.py), then printability of every STL in its print
+# orientation: nothing may start in the air or hang on a thin remainder (printcheck.py).
+check: $(SRC) tub.scad lid.scad buttons.scad check.py printcheck.py $(STLS)
 	python3 check.py "$(OPENSCAD)"
+	python3 printcheck.py $(STLS)
 
 # Pictures (docs/img/perfboard-*.png) and the diagrams (docs/img/perfboard-*.svg: inside view,
 # perfboard both sides, layer stack)

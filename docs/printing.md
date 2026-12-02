@@ -43,7 +43,10 @@ Three parts and a fit test. The largest, tub and lid, are 92.9 × 113.0 mm.
    - **The 3 × 6 switches** (`sw_l`, `sw_w`, `sw_t`).
    - **The microSD board** (`sd_w`, `sd_l`) and the battery (`bat_w`, `bat_l`, `bat_t`).
 2. Run `make -C cad/perfboard`: it exports the STLs to `cad/perfboard/stl/` and runs the checks. Besides
-   collisions, the checks fail if tub or lid falls apart into separate pieces, so nothing can print floating.
+   collisions, the checks fail if tub or lid falls apart into separate pieces. `printcheck.py` then slices every
+   STL into 0.2 mm layers as it lies on the plate. It fails if an area starts in the air, or rests on less than
+   half of itself (a tube held only by a thin ring, a flange standing on a small nub). Ordinary overhangs and
+   bridges pass.
    - The lid carries an engraved label, `KLOTZ` by default. Change `label` in `cad/perfboard/lid.scad` (`""` for
      none), or set it for one build: `make -C cad/perfboard LABEL="Night Reader"` (no apostrophes or quotes in the
      text).
