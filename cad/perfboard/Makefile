@@ -3,15 +3,24 @@
 OPENSCAD ?= $(shell command -v openscad 2>/dev/null || echo /Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD)
 FLAGS = --backend=manifold
 SRC = params.scad wiring.scad common.scad
+# Optional text engraved on the lid, e.g. make LABEL="Night Reader". Default: label in lid.scad.
+LABEL ?=
+LABEL_FLAG = $(if $(LABEL),-D 'label="$(LABEL)"')
 
-PARTS = tub lid buttons
+PARTS = tub lid buttons fit_test
 STLS  = $(addprefix stl/,$(addsuffix .stl,$(PARTS)))
 
 all: $(STLS) check
 
 stl/%.stl: %.scad $(SRC)
 	@mkdir -p stl
-	$(OPENSCAD) $(FLAGS) -D print=true -o $@ $<
+	$(OPENSCAD) $(FLAGS) -D print=true $(LABEL_FLAG) -o $@ $<
+
+stl/fit_test.stl: tub.scad
+
+# A label from the command line always re-exports the lid.
+stl/lid.stl: $(if $(LABEL),FORCE)
+FORCE:
 
 check: $(SRC) tub.scad lid.scad buttons.scad check.py
 	python3 check.py "$(OPENSCAD)"
@@ -30,6 +39,7 @@ png: $(SRC) tub.scad lid.scad buttons.scad assembly.scad
 	$(PIC) -D 'view="closed"'   --camera=$(FRONT) -o $(IMG)/perfboard-front.png assembly.scad
 	$(PIC) -D 'view="open"'     --camera=$(BACK)  -o $(IMG)/perfboard-open.png assembly.scad
 	$(PIC) -D 'view="exploded"' --camera=0,0,0,60,0,-30,0 -o $(IMG)/perfboard-exploded.png assembly.scad
+	$(PIC) --camera=$(BACK) -o $(IMG)/perfboard-fit-test.png fit_test.scad
 
 svg: wiring.scad params.scad layout.py
 	python3 layout.py "$(OPENSCAD)" $(IMG)
@@ -37,4 +47,4 @@ svg: wiring.scad params.scad layout.py
 clean:
 	rm -rf stl
 
-.PHONY: all check png svg clean
+.PHONY: all check png svg clean FORCE

@@ -106,7 +106,7 @@ Not needed any more: heat-set inserts, M2 screws, the two small button boards.
    - the 3 × 6 switches.
 
    Then run `make -C cad/perfboard` (STLs and collision check) and `make -C cad/perfboard png svg`.
-2. **Print** tub, lid and caps. Check that the module fits into the tub and that the lid snaps in.
+2. **Print** the fit test first, then tub, lid and caps ([printing guide](../docs/printing.md#perfboard-variant)). Check that the module fits into the tub and that the lid snaps in.
 3. **Perfboard, component side:** Feather and SD board flat on, pins through both boards, soldered from
    underneath. Saw out the two corner notches.
 4. **Perfboard, solder side:**
