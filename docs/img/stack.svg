@@ -1,5 +1,5 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='1206' height='654' viewBox='0 0 1206 654' font-family='Helvetica, Arial, sans-serif'>
-<title>Perfboard variant: layer stack</title>
+<title>Layer stack</title>
 <rect width='1206' height='654' fill='#ffffff'/>
 <text x='603.0' y='30.0' font-size='19' text-anchor='middle' font-weight='bold' fill='#222'>Layer stack: 17.1 mm from the front face to the back of the lid</text>
 <text x='603.0' y='52.0' font-size='12' text-anchor='middle' font-weight='normal' fill='#555'>front at the bottom, to scale in depth</text>

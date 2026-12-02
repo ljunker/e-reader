@@ -4,20 +4,20 @@ A pocket e-reader built around a **Waveshare 4.2" e-Paper Module V2** (400 × 30
 an **ESP32-S3** (Unexpected Maker FeatherS3[D], 16 MB flash / 8 MB PSRAM), a microSD card and a 3D-printed case.
 It reads books in portrait at 300 × 400, sleeps between page turns and runs for weeks on a 1500–2000 mAh LiPo.
 
-![Assembly](cad/renders/assembly.png)
+![The reader](docs/img/front.png)
 
 | | |
 |---|---|
 | **Formats** | `.txt`; **EPUB** laid out on the device (bold/italic, headings, pictures, table of contents); **PDF / comics** pre-rendered on your computer with [`xtconvert`](tools/converter) into `.xtp` |
-| **Controls** | PREV / NEXT on the grip edge (left by default, `left_handed` in `cad/params.scad`), MENU / OK / BACK on the top edge next to the power switch; long press jumps 10 pages |
+| **Controls** | PREV / NEXT on the grip edge (left, for left hands), MENU / OK / BACK and the power switch on the top edge; long press jumps 10 pages |
 | **Getting books on** | microSD card, Wi‑Fi upload page in the browser, USB drive over USB‑C, or straight from an OPDS catalog (Calibre content server, Project Gutenberg …) |
-| **Case** | ~94 × 131 × 18 mm, parametric OpenSCAD, fits a Bambu A1 mini |
+| **Case** | 93 × 113 × 17 mm, parametric OpenSCAD, fits a Bambu A1 mini. The display module goes in as it comes; Feather, microSD board and battery sit on one perfboard behind it |
 
 ## Repository
 | Folder | What's inside |
 |---|---|
-| [`hardware/`](hardware) | [Bill of materials](hardware/BOM.md), [wiring](hardware/wiring.md); [perfboard variant](hardware/perfboard.md) (module as it comes, one perfboard, 93 × 113 × 17 mm) |
-| [`cad/`](cad) | OpenSCAD case: `params.scad` holds every dimension; `make` exports STLs and runs a collision check. [`cad/perfboard/`](cad/perfboard): the perfboard variant |
+| [`hardware/`](hardware) | [Bill of materials](hardware/BOM.md), [wiring and perfboard layout](hardware/wiring.md) |
+| [`cad/`](cad) | OpenSCAD case: `params.scad` holds every dimension; `make` exports STLs and runs the collision and print checks, `layout.py` draws the wiring diagrams |
 | [`firmware/`](firmware) | PlatformIO project (Arduino on ESP32-S3) |
 | [`tools/converter/`](tools/converter) | `xtconvert`: PDF / CBZ / images → `.xtp` |
 | [`docs/`](docs) | [Assembly](docs/assembly.md), [printing](docs/printing.md) |
@@ -32,16 +32,15 @@ It reads books in portrait at 300 × 400, sleeps between page turns and runs for
    ```bash
    cd tools/converter && uv run xtconvert ~/Downloads/paper.pdf --mode width -o /Volumes/SD/books/
    ```
-4. Measure your display module, set the values in `cad/params.scad`, print the fit test, then the case ([printing.md](docs/printing.md)).
-5. Assemble ([assembly.md](docs/assembly.md)).
+4. Measure your display module and parts, set the values marked MEASURE in `cad/params.scad`, print the fit test, then the case ([printing.md](docs/printing.md)).
+5. Build the perfboard and assemble ([assembly.md](docs/assembly.md)).
 
 ## Development
 ```bash
 cd firmware && pio test -e native          # panel model, layout, EPUB, zip, image and .xtp unit tests on your computer
 cd tools/converter && uv run pytest        # converter tests
-make -C cad                                # STLs + collision check (needs OpenSCAD 2024+)
-make -C cad png                            # preview renders
-make -C cad steps                          # step-by-step pictures for docs/assembly.md
+make -C cad                                # STLs + collision and print checks (needs OpenSCAD 2024+)
+make -C cad png svg                        # pictures and wiring diagrams for docs/
 ```
 
 ## Simulator
@@ -141,7 +140,7 @@ AZW are listed but cannot be downloaded. No search (there is no keyboard), and O
 
 ## Status / roadmap
 - [x] Hardware design, wiring, BOM
-- [x] Parametric case with collision check
+- [x] Parametric case with collision and print checks; display module as it comes, electronics on one perfboard
 - [x] PDF/comic converter and `.xtp` format
 - [x] Firmware: display, buttons, SD, deep sleep + wake on any button, library, TXT reader with justified text and cached pagination, `.xtp` viewer, font sizes, saved positions
 - [ ] Bring-up on real hardware (FeatherS3[D] pin check, Rev2.2 `PWR` pin, rotation, fuel gauge, card detect polarity)

@@ -67,8 +67,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 
 .device {
   position: relative;
-  width: calc(93.7 * var(--mm));
-  height: calc(119.2 * var(--mm));
+  width: calc(92.9 * var(--mm));
+  height: calc(113 * var(--mm));
   margin-left: calc(12 * var(--mm));   /* room for the side button labels */
   margin-top: calc(6 * var(--mm));     /* and for the top ones */
   border-radius: calc(6 * var(--mm));
@@ -84,8 +84,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 
 .window {
   position: absolute;
-  left: calc(14.45 * var(--mm));   /* centred: the case is wider on the panel's narrow side */
-  top: calc(16.6 * var(--mm));   /* centred vertically too */
+  left: calc(14.05 * var(--mm));   /* centred left to right: the grip pocket makes up for the panel's narrow side */
+  top: calc(16.5 * var(--mm));   /* 3 mm below the middle: the socket needs room at the top */
   width: calc(64.8 * var(--mm));
   height: calc(86 * var(--mm));
   padding: calc(.6 * var(--mm));
@@ -123,10 +123,10 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
   box-shadow: 0 calc(.35 * var(--mm)) 0 var(--case-edge), inset 0 0 0 1px rgba(255,255,255,.06);
   transition: transform .04s, box-shadow .04s;
 }
-.top-btn {   /* top_btn_x in params.scad, seen from the front */
-  left: calc((var(--x) - 4.5) * var(--mm));
+.top-btn {   /* case_w - top_btn_x in params.scad: seen from the front */
+  left: calc((var(--x) - 4) * var(--mm));
   top: calc(-1.4 * var(--mm));
-  width: calc(9 * var(--mm));
+  width: calc(8 * var(--mm));
   height: calc(2.2 * var(--mm));
   border-radius: calc(1.1 * var(--mm));
   background: linear-gradient(0deg, var(--cap-hi), var(--cap));
@@ -147,20 +147,20 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
   color: var(--mute);
   pointer-events: none;
 }
-.power-switch {   /* slide_x in params.scad, seen from the front; not clickable */
+.power-switch {   /* case_w - slide_x in params.scad: seen from the front; not clickable */
   position: absolute;
-  left: calc((14 - 1) * var(--mm));
+  left: calc((75.9 - 2) * var(--mm));
   top: calc(-.8 * var(--mm));
-  width: calc(2 * var(--mm));
+  width: calc(4 * var(--mm));
   height: calc(1 * var(--mm));
   border-radius: calc(.3 * var(--mm));
   background: #d8d8d8;
 }
 .side-btn {
   left: calc(-1.4 * var(--mm));
-  top: calc((130.5 - var(--y) - 7) * var(--mm));
+  top: calc((113 - var(--y) - 6) * var(--mm));   /* side_btn_y in params.scad, from the bottom */
   width: calc(2.2 * var(--mm));
-  height: calc(14 * var(--mm));
+  height: calc(12 * var(--mm));
   border-radius: calc(1.1 * var(--mm));
   background: linear-gradient(90deg, var(--cap-hi), var(--cap));
   box-shadow: calc(-.3 * var(--mm)) 0 0 var(--case-edge);

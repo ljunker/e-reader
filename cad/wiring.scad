@@ -1,6 +1,6 @@
-// Wiring of the perfboard variant as data: used by the 3D views (common.scad) and by
+// Wiring as data: used by the 3D views (common.scad) and by
 // layout.py, which draws the SVG diagrams from the same numbers.
-// The firmware's pin map is the one of the main build (firmware/include/pins.h).
+// The firmware's pin map is in firmware/include/pins.h.
 include <params.scad>
 
 // ---------- perfboard grid: [column, row]; column 0 at the narrow side, row 0 at the bottom ----------

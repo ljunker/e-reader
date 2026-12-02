@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Draws the perfboard variant's wiring diagrams from the same numbers as the CAD model.
+"""Draws the reader's wiring diagrams from the same numbers as the CAD model.
 
 OpenSCAD echoes the layout (export_layout() in wiring.scad); this script turns it into
-  perfboard-layout.svg  the open reader seen from the back: parts, wires, channels
-  perfboard-board.svg   the perfboard, component side and solder side, every pad and wire
-  perfboard-stack.svg   the layers from the front face to the lid, to scale
+  layout.svg            the open reader seen from the back: parts, wires, channels
+  perfboard.svg         the perfboard, component side and solder side, every pad and wire
+  stack.svg             the layers from the front face to the lid, to scale
 and checks the underside wiring: no wire may run over a pad of another net or a notched-out
 hole, and no two wires may share a stretch of the grid. Crossings are counted and listed
 (enamelled wire may cross).
@@ -23,7 +23,7 @@ from html import escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPENSCAD = (sys.argv[1] if len(sys.argv) > 1 else None) or shutil.which("openscad") \
     or "/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
-OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "..", "docs", "img")
+OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "docs", "img")
 
 FONT = "font-family='Helvetica, Arial, sans-serif'"
 CSS_COLORS = {  # SVG knows these names, but a few are too pale on white
@@ -160,7 +160,7 @@ def layout_svg(L, path):
 
     def box(x, y, w, h, **kw): g.rect(X(x), Y(y + h), w * S, h * S, **kw)
 
-    g.text(W / 2, 30, "Perfboard variant: inside, seen from the back (lid off)", 20, weight="bold")
+    g.text(W / 2, 30, "Inside, seen from the back (lid off)", 20, weight="bold")
     g.text(W / 2, 54, "the Waveshare module turned by 180° · grip side (left hand) on the right · "
            "USB-C and microSD at the bottom edge", 13, fill="#555")
     box(0, 0, case_w, case_h, fill="#e9e9e9", stroke="#444", sw=2, rx=case_r * S)
@@ -268,7 +268,7 @@ def layout_svg(L, path):
     for n in notes:
         ly += 17
         g.text(lx, ly, n, 12, anchor="start", fill="#444")
-    g.save(path, "Perfboard variant: inside view")
+    g.save(path, "Inside view")
 
 
 # ---------------------------------------------------------------- 2: the perfboard itself
@@ -397,7 +397,7 @@ def board_svg(L, path):
     g.text(ml, ly, "Order: Feather and SD board flat on (pins through both boards, plastic spacer pulled off), pins trimmed "
            "to ≤ 0.5 mm, then bridges, rail and enamelled wires underneath,", 12, anchor="start", fill="#444")
     g.text(ml, ly + 18, "Kapton over the whole solder side, then the wires from outside on the component side.", 12, anchor="start", fill="#444")
-    g.save(path, "Perfboard variant: perfboard wiring")
+    g.save(path, "Perfboard wiring")
 
 
 # ---------------------------------------------------------------- 3: layer stack
@@ -460,7 +460,7 @@ def stack_svg(L, path):
            "standoffs, so they cost no depth.", 12, anchor="start", fill="#444")
     g.text(left, ly + 18, "The buttons sit beside the module board (grip pocket, top margin), down at the module's level.",
            12, anchor="start", fill="#444")
-    g.save(path, "Perfboard variant: layer stack")
+    g.save(path, "Layer stack")
 
 
 def main():
@@ -472,10 +472,10 @@ def main():
         print("crossing:", c)
     print(f"layout: underside {len(L['under'][0])} wires, {len(crossings)} crossing(s), {len(problems)} problem(s)")
     os.makedirs(OUT, exist_ok=True)
-    layout_svg(L, os.path.join(OUT, "perfboard-layout.svg"))
-    board_svg(L, os.path.join(OUT, "perfboard-board.svg"))
-    stack_svg(L, os.path.join(OUT, "perfboard-stack.svg"))
-    print("layout: wrote perfboard-layout.svg, perfboard-board.svg, perfboard-stack.svg to", os.path.relpath(OUT))
+    layout_svg(L, os.path.join(OUT, "layout.svg"))
+    board_svg(L, os.path.join(OUT, "perfboard.svg"))
+    stack_svg(L, os.path.join(OUT, "stack.svg"))
+    print("layout: wrote layout.svg, perfboard.svg, stack.svg to", os.path.relpath(OUT))
     sys.exit(1 if problems else 0)
 
 

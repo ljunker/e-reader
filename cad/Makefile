@@ -1,47 +1,56 @@
-# Exports every printable part to stl/. Needs OpenSCAD 2024+ (manifold backend).
-# macOS: brew install --cask openscad@snapshot
+# Exports the printable parts to stl/, runs the collision check, renders
+# the pictures for docs/assembly.md. Needs OpenSCAD 2024+ (manifold backend).
 OPENSCAD ?= $(shell command -v openscad 2>/dev/null || echo /Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD)
 FLAGS = --backend=manifold
-# Optional text engraved on the back, e.g. make LABEL="Night Reader". Default: label in params.scad.
+SRC = params.scad wiring.scad common.scad
+# Optional text engraved on the lid, e.g. make LABEL="Night Reader". Default: label in lid.scad.
 LABEL ?=
 LABEL_FLAG = $(if $(LABEL),-D 'label="$(LABEL)"')
 
-PARTS = bezel chassis back buttons fit_test
+PARTS = tub lid buttons fit_test
 STLS  = $(addprefix stl/,$(addsuffix .stl,$(PARTS)))
 
 all: $(STLS) check
 
-stl/%.stl: %.scad params.scad common.scad
+stl/%.stl: %.scad $(SRC)
 	@mkdir -p stl
 	$(OPENSCAD) $(FLAGS) -D print=true $(LABEL_FLAG) -o $@ $<
 
-# A label from the command line always re-exports the back shell.
-stl/back.stl: $(if $(LABEL),FORCE)
+stl/fit_test.stl: tub.scad
+
+# A label from the command line always re-exports the lid.
+stl/lid.stl: $(if $(LABEL),FORCE)
 FORCE:
 
-# Fails if any printed part overlaps an electronics stand-in or another part.
-check: assembly.scad params.scad common.scad bezel.scad chassis.scad back.scad check.py
+# printcheck.py needs numpy: the first python3 that has it, else uv fetches it.
+NUMPY_PY := $(shell python3 -c "import numpy" 2>/dev/null && echo python3 || echo "uv run --no-project --with numpy python")
+
+# Collisions and one-piece parts (check.py), then printability of every STL in its print
+# orientation: nothing may start in the air or hang on a thin remainder (printcheck.py).
+check: $(SRC) tub.scad lid.scad buttons.scad check.py printcheck.py $(STLS)
 	python3 check.py "$(OPENSCAD)"
+	$(NUMPY_PY) printcheck.py $(STLS)
 
-png: 
-	@mkdir -p renders
-	$(OPENSCAD) $(FLAGS) --imgsize=1600,1200 --viewall --autocenter --camera=0,0,0,55,0,25,0 -o renders/assembly.png assembly.scad
-	$(OPENSCAD) $(FLAGS) --imgsize=1600,1200 --viewall --autocenter -D explode=25 --camera=0,0,0,235,0,35,0 -o renders/exploded.png assembly.scad
-	$(OPENSCAD) $(FLAGS) --imgsize=1600,1200 --viewall --autocenter -D section=true --camera=0,0,0,90,0,90,0 -o renders/section.png assembly.scad
-
-# Pictures for docs/assembly.md: one per assembly step, the finished reader and the fit test.
+# Pictures (docs/img/*.png) and the diagrams (docs/img/{layout,perfboard,stack}.svg: inside view,
+# perfboard both sides, layer stack)
 IMG = ../docs/img
-PIC = $(OPENSCAD) $(FLAGS) --imgsize=1200,900 --viewall --autocenter --colorscheme=Tomorrow
-BACK_CAM  = 0,0,0,30,0,-15,0
-FRONT_CAM = 0,0,0,150,0,195,0
+PIC0 = $(OPENSCAD) $(FLAGS) --viewall --autocenter --colorscheme=Tomorrow
+PIC = $(PIC0) --imgsize=1600,1200
+BACK  = 0,0,0,25,0,-20,0
+FRONT = 0,0,0,145,0,200,0
+TOP   = 0,0,0,0,0,0,0
 
-steps: assembly.scad params.scad common.scad bezel.scad chassis.scad back.scad buttons.scad fit_test.scad
+png: $(SRC) tub.scad lid.scad buttons.scad assembly.scad
 	@mkdir -p $(IMG)
-	for n in 1 2 3 4 5; do $(PIC) -D step=$$n --camera=$(BACK_CAM) -o $(IMG)/step-$$n.png assembly.scad || exit 1; done
-	$(PIC) -D step=6 --camera=$(FRONT_CAM) -o $(IMG)/front.png assembly.scad
-	$(PIC) --camera=$(BACK_CAM) -o $(IMG)/fit-test.png fit_test.scad
+	$(PIC) -D 'view="closed"'   --camera=$(FRONT) -o $(IMG)/front.png assembly.scad
+	$(PIC) -D 'view="open"'     --camera=$(BACK)  -o $(IMG)/open.png assembly.scad
+	$(PIC) -D 'view="exploded"' --camera=0,0,0,60,0,-30,0 -o $(IMG)/exploded.png assembly.scad
+	$(PIC) --camera=$(BACK) -o $(IMG)/fit-test.png fit_test.scad
+
+svg: wiring.scad params.scad layout.py
+	python3 layout.py "$(OPENSCAD)" $(IMG)
 
 clean:
-	rm -rf stl renders
+	rm -rf stl
 
-.PHONY: all check png steps clean FORCE
+.PHONY: all check png svg clean FORCE

@@ -57,15 +57,15 @@ function paint(fill) {
   ctx.putImageData(glass, 0, 0);
 }
 
-// Panel RAM is 400 × 300 (landscape). The module sits with its flex cable on
-// the left (the grip side), so GxEPD2 rotation 3 is upright portrait here:
-// screen (x, y) = panel (y, 299 - x).
+// Panel RAM is 400 × 300 (landscape). The module sits turned by 180°, its flex
+// cable on the right (the narrow side), so GxEPD2 rotation 1 is upright portrait
+// here: screen (x, y) = panel (399 - y, x).
 // What the glass shows after a refresh: one level (0 black .. 3 white) per
 // panel pixel; a partial refresh keeps the grays it did not touch.
 function levelsToScreen(levels) {
   const px = new Uint8Array(300 * 400);
   for (let y = 0; y < 400; y++) {
-    for (let x = 0; x < 300; x++) px[y * 300 + x] = levels[(299 - x) * PANEL_W + y];
+    for (let x = 0; x < 300; x++) px[y * 300 + x] = levels[x * PANEL_W + (399 - y)];
   }
   return px;
 }
@@ -545,8 +545,8 @@ function fit() {
   const narrow = innerWidth <= 860;
   const availW = (narrow ? innerWidth - 32 : innerWidth - 48 - 420 - 24) - 0;
   const availH = narrow ? innerHeight * 0.8 : innerHeight - 48 - 70;
-  // device 93.7 mm + 12 mm for the side labels, 119.2 mm + 6 mm for the top labels
-  const mm = Math.max(2.4, Math.min(availW / 106, availH / 126, 7));
+  // device 92.9 mm + 12 mm for the side labels, 113 mm + 6 mm for the top labels
+  const mm = Math.max(2.4, Math.min(availW / 105, availH / 119, 7));
   document.documentElement.style.setProperty('--mm', mm.toFixed(3) + 'px');
 }
 window.addEventListener('resize', fit);
