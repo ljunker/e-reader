@@ -1,5 +1,7 @@
 #include "Progress.h"
 
+#include <cstddef>
+
 namespace progress {
 
 uint8_t percent(uint32_t page, uint32_t pageCount) {

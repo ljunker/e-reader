@@ -88,7 +88,9 @@ def quantize(coverage: int, gamma: float) -> int:
 
 
 def render_face(path: Path, style: int, size: int, weight: int, gamma: float, charset=CHARSET) -> Face:
-    font = ImageFont.truetype(str(path), size)
+    # Basic layout: with libraqm present Pillow switches to it and the glyph metrics change,
+    # so the output would depend on the machine. The committed fonts are built with basic.
+    font = ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.BASIC)
     _set_axes(font, size, weight)
     glyphs = []
     for ch in charset:

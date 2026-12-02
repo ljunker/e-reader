@@ -1,0 +1,12 @@
+# actionlint configuration.
+#
+# GitHub-hosted runner labels newer than actionlint 1.7.12 knows. They are declared as if
+# self-hosted so actionlint accepts them; remove an entry once actionlint no longer reports the
+# label as unknown. Every other unknown label stays a finding, which is what catches a typo.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
+#
+# config-variables lists the repository and organization variables (vars.*) the workflows may
+# read, so a typo such as vars.DEPLOY_TRAGET is reported. null switches that check off.
+config-variables: null
