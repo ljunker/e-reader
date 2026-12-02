@@ -83,6 +83,9 @@ jobs:
         with:
           path: ~/.platformio
           key: platformio-sim-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
+      # The simulator compiles against the Arduino core headers of the device build.
+      - name: Install the FeatherS3[D] packages
+        run: uvx --from "platformio==${PLATFORMIO_VERSION}" pio pkg install -d firmware -e feathers3d
       - name: Build simulator
         run: uvx --from "platformio==${PLATFORMIO_VERSION}" pio run -d firmware -e sim
 

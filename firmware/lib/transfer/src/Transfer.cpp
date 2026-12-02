@@ -1,6 +1,7 @@
 #include "Transfer.h"
 
 #include <cctype>
+#include <cstdint>
 
 namespace transfer {
 
