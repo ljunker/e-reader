@@ -20,6 +20,9 @@ PARTS = ["tub", "lid"]
 DUMMIES = ["module_dummy", "perf_dummy", "feather_dummy", "sd_dummy", "battery_dummy", "buttons_dummy", "slide_dummy", "caps_placed"]
 # Wires and the flex cable bend, so they are only checked against the printed parts.
 FLEX = ["top_wires"]
+# Room needed while assembling: the caps go into the empty tub from inside, so their way in
+# must be free of the tub (it does not matter for the lid or the electronics, which come later).
+ASSEMBLY = [("tub", "caps_insertion")]
 MIN_VOLUME = 0.01  # mm³; less is touching faces / rounding noise  # mm; thinner overlaps are touching faces / rounding noise
 
 HEADER = "".join(f"use <{HERE}/{f}>\n" for f in ("tub.scad", "lid.scad", "buttons.scad")) \
@@ -93,7 +96,7 @@ def overlap(a, b, tmp):
 
 
 def main():
-    pairs = [(p, d) for p in PARTS for d in DUMMIES + FLEX] + list(itertools.combinations(PARTS, 2)) \
+    pairs = ASSEMBLY + [(p, d) for p in PARTS for d in DUMMIES + FLEX] + list(itertools.combinations(PARTS, 2)) \
         + list(itertools.combinations(DUMMIES, 2))
     bad = 0
     with tempfile.TemporaryDirectory() as tmp:

@@ -142,6 +142,12 @@ sw_t = 3.5;   // short side
 cap_flange_t = 0.8;
 cap_travel   = 0.1;    // gap between a cap's flat back and its switch's actuator
 cap_w        = 4.0;    // oval caps: width (Z)
+cap_protrude = 0.8;    // how far a cap stands out of the case
+cap_rim      = 0.8;    // flange round the oval, behind the wall
+cap_len      = cap_flange_t + wall + cap_protrude;
+// A cap goes in from inside: it comes from this far inside its place (its stem then clears the
+// wall) and slides out through the slot. The switch cradles keep out of that room.
+cap_insert   = wall + cap_protrude + 0.3;
 side_cap_l   = 12.0;   // PREV / NEXT: length along Y
 top_cap_l    = 8.0;    // MENU / OK / BACK: length along X
 // The switches sit beside the module board (grip pocket, top margin), so they can sit low.

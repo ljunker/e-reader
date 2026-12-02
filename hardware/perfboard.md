@@ -117,7 +117,9 @@ Not needed any more: heat-set inserts, M2 screws, the two small button boards.
 5. **Display cable:** plug it into the white socket, cut it to length, strip the ends and solder them to their
    pads. Flash `feathers3d-perfboard` and try the display on the bench first.
 6. **Case:**
-   - Put the switches into their cradles in the tub (a drop of glue on each) and the caps into the walls.
+   - Caps first: from inside, stem out through the slot, flange against the wall.
+   - Then the switches into their cradles in the tub, actuator against the cap, a drop of glue on each. They
+     keep the caps in.
    - Solder the switch wires.
    - Put the module in, glass to the front, socket at the top.
    - Add the foam pads, the perfboard between the standoffs, the battery.

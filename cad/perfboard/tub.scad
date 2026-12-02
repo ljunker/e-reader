@@ -51,14 +51,18 @@ module module_ribs() {
 }
 
 // Cradle for a switch lying on its side, actuator +X, back face at x = 0: a seat it rests on,
-// side walls, and a stop behind its lower half (the legs stay free above it).
+// side walls, and a stop behind its lower half (the legs stay free above it). It holds only the
+// back of the switch: in front of it, up to the wall, stays free so the cap can go in from inside
+// first (cap_insert); the switch is pressed in afterwards and keeps the cap in place.
 module cradle() {
     z_seat = btn_z - sw_t / 2;
     side_t = 1.0;  back_t = 1.0;
     w = sw_w / 2 + tol + side_t;
-    translate([-back_t, -w, front_t - eps]) cube([back_t + sw_l - 0.8, 2 * w, z_seat - front_t + eps]);
+    reach = sw_l + cap_travel - cap_insert;   // switch back face → where the cap's room starts
+    assert(reach >= 1.0, "switch cradle too short to hold the switch");
+    translate([-back_t, -w, front_t - eps]) cube([back_t + reach, 2 * w, z_seat - front_t + eps]);
     for (s = [-1, 1]) translate([-back_t, s > 0 ? sw_w / 2 + tol : -w, front_t - eps])
-        cube([back_t + sw_l - 0.8, side_t, btn_z + sw_t / 2 - 0.3 - front_t]);
+        cube([back_t + reach, side_t, btn_z + sw_t / 2 - 0.3 - front_t]);
     translate([-back_t, -w, front_t - eps]) cube([back_t, 2 * w, btn_z - 0.8 - front_t]);
 }
 

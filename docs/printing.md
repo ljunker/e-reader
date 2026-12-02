@@ -80,6 +80,9 @@ Three parts and a fit test. The largest, tub and lid, are 92.9 × 113.0 mm.
 
 ### Post-processing
 - No heat-set inserts: the 4 M2.5 screws go through the lid straight into the module's standoffs.
-- Put a 3 × 6 mm switch into each cradle in the tub, actuator to the wall, with a drop of glue. The cradles are
-  thin, so push the switches in, don't press them down.
+- **Caps first, then switches.** A cap goes in from inside: tilt it, push its stem out through the slot until the
+  flange lies against the wall. The cradles hold only the back half of a switch and leave the room in front of
+  the slot free for this. Then press a 3 × 6 mm switch into each cradle, actuator to the cap, with a drop of
+  glue: from now on the switch keeps the cap in. The cradles are thin, so push the switches in, don't press them
+  down. `make check` makes sure the cradles stay out of the caps' way in.
 - Clean the window edge with a deburring tool if there is elephant foot.
