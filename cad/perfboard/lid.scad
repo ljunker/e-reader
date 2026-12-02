@@ -10,6 +10,10 @@ label_depth = 0.4;
 
 tube_d = 5.5;
 head_d = 4.8;  head_h = 1.6;   // counterbore for the screw heads (M2.5 pan head), from the back
+// The counterbore goes through the lid plate into the tube, so the tube flares out where it
+// meets the plate: the ring left round the counterbore holds the tube on.
+flare_d = 7.5;  flare_h = 2.0;
+assert((flare_d - head_d) / 2 >= 1.0, "ring round the screw-head counterbore too thin");
 
 module lip() {
     difference() {
@@ -31,7 +35,10 @@ module lip() {
 
 // tubes down onto the standoffs
 module screw_tubes() {
-    for (p = so_pos) translate([p[0], p[1], so_z1 + tol]) cylinder(d = tube_d, h = split_z - so_z1 - tol + eps);
+    for (p = so_pos) translate([p[0], p[1], 0]) {
+        translate([0, 0, so_z1 + tol]) cylinder(d = tube_d, h = split_z - so_z1 - tol + eps);
+        translate([0, 0, split_z - flare_h]) cylinder(d1 = tube_d, d2 = flare_d, h = flare_h + eps);
+    }
 }
 
 module screw_holes() {
