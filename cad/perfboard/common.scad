@@ -11,14 +11,16 @@ module rbox_inset(d, z0, z1, r = case_r) {
     translate([d, d, 0]) rbox(case_w - 2 * d, case_h - 2 * d, z0, z1, max(r - d, 0.3));
 }
 
-// Outer body with a rounded front or back edge.
-module case_body(z0, z1, round_front = true) {
+// Outer body with a rounded front or back edge. The rounding must stay below the part's
+// thickness, or the straight part of the hull has no height and the body is lost.
+module case_body(z0, z1, round_front = true, r = edge_r) {
+    assert(r < z1 - z0, "edge rounding as thick as the part");
     if (round_front) hull() {
-        rbox_inset(edge_r, z0, z0 + eps);
-        rbox(case_w, case_h, z0 + edge_r, z1);
+        rbox_inset(r, z0, z0 + eps);
+        rbox(case_w, case_h, z0 + r, z1);
     } else hull() {
-        rbox(case_w, case_h, z0, z1 - edge_r);
-        rbox_inset(edge_r, z1 - eps, z1);
+        rbox(case_w, case_h, z0, z1 - r);
+        rbox_inset(r, z1 - eps, z1);
     }
 }
 

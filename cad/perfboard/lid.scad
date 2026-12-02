@@ -66,7 +66,7 @@ module slide_holder() {
 module lid() {
     difference() {
         union() {
-            case_body(split_z, case_d, round_front = false);
+            case_body(split_z, case_d, round_front = false, r = lid_t / 2);
             lip();
             screw_tubes();
             pegs_on_lid();
