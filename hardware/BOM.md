@@ -9,7 +9,7 @@ Prices are rough (EUR, late 2026) and only for orientation.
 | 3 | Adafruit microSD breakout, 3 V only (product 4682) | 1 | Supports SDIO 4-bit (needed for fast USB mass storage) | 4 |
 | 4 | microSD card, 4–32 GB, FAT32 | 1 | exFAT also works if FatFs exFAT is enabled | 5 |
 | 5 | LiPo, flat, 1500–2000 mAh, ≤ 6 × 50 × 60 mm | 1 | Must have a protection circuit. Its leads are soldered to the perfboard, so the plug can go. | 10 |
-| 6 | Perfboard 2.54 mm, FR4, 1.6 mm | 1 | 30 × 31 holes (76.2 × 78.7 mm), from a 100 × 160 mm board; two corner notches | 1 |
+| 6 | Perfboard 5 × 7 cm, 18 × 24 holes (2.54 mm), FR4 1.6 mm, double-sided | 2 | Board A: one whole board, trimmed on two edges, one corner notch. Board B (12 × 24 holes) and a filler from the second. Measure yours: `perf_size` in `cad/params.scad` | 1 |
 | 7 | Pin header, straight | 28 + 9 pins | pushed through both boards, plastic spacer pulled off; leave out RST, EN, 5V, SCL, SDA, 3V3.2 | 0.5 |
 | 8 | Tactile switch 3 × 6 mm, 4.3 mm tall, 2 legs, THT | 5 | PREV, NEXT, MENU, OK, BACK; they sit in cradles in the case | 1 |
 | 9 | Slide switch 1P2T (SPDT), body 12.7 × 6.6 mm, 5 mm lever (common 30-pack, e.g. SS12F15 style) | 1 | In series with battery + → hard off. Measure body and lever, set `slide_body` / `slide_knob` in `cad/params.scad`. Cut the pins to ≈ 2.5 mm. | 0.5 |
@@ -25,7 +25,7 @@ Prices are rough (EUR, late 2026) and only for orientation.
 **Total:** about €52 plus the display you already have.
 
 ## Tools
-Soldering iron, flush cutters, a fine saw (for the perfboard's corner notches), calipers (needed — measure the
+Soldering iron, flush cutters, a fine saw and a file (to cut the perfboard), calipers (needed — measure the
 display module before printing), multimeter, 3D printer.
 
 ## Alternatives

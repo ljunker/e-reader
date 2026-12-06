@@ -1,7 +1,8 @@
 // The Waveshare 4.2" module stays whole (board, white PH2.0 socket and cable,
 // the four 6 mm standoffs), turned by 180° so its socket is at the top. Behind it, between the
-// standoffs, one perfboard carries the FeatherS3[D], the microSD board and the battery; the lid
-// is screwed to the standoffs and snaps into the tub. Window centred left to right.
+// standoffs, perfboard (two 5 × 7 cm boards, cut to three pieces) carries the FeatherS3[D], the
+// microSD board and the battery; the lid is screwed to the standoffs and snaps into the tub.
+// Window centred left to right.
 // All dimensions in mm. Values marked MEASURE are estimates: check them on your parts.
 //
 // Coordinates as in ../params.scad: z = 0 is the front face, z grows towards the back.
@@ -69,17 +70,21 @@ conn_y1 = mod_y0 + mod_h;                         // socket opening flush with t
 conn_z  = mod_z1 + conn_h / 2;
 function conn_pin_x(i) = conn_xc + (4 - i) * conn_pitch;   // MEASURE: order along the socket
 
-// ---------- perfboard (2.54 mm, 1.6 mm), between the standoffs ----------
+// ---------- perfboard: 5 × 7 cm boards with 18 × 24 holes (2.54 mm, 1.6 mm), between the standoffs ----------
+// One hole grid for every piece: hole [c, r] at hole_x(c), hole_y(r); column 0 at the narrow side, row 0 at
+// the bottom. Column 0 itself has no board under it any more: the main board starts at column 1.
 pitch  = 2.54;
 perf_t = 1.6;
-perf_cols = 30;  perf_rows = 31;      // 76.2 × 78.7 mm, cut from a 100 × 160 mm board
-perf_x0 = 3.92;                       // so that the Feather's pins hit the holes
+perf_holes = [18, 24];                // across × along
+perf_size  = [50, 70];                // MEASURE: outline of a whole board
+// from the outermost hole's centre to the board's edge (on the long sides; on the short sides, with the pads)
+perf_margin = [(perf_size[0] - (perf_holes[0] - 1) * pitch) / 2, (perf_size[1] - (perf_holes[1] - 1) * pitch) / 2];
+perf_x0 = 3.92;                       // grid origin: so that the Feather's pins hit the holes
 perf_y0 = 3.13;
 perf_z0 = mod_z1 + mod_back_clear;    // on foam pads over the module's back
 perf_z1 = perf_z0 + perf_t;
-perf_w = perf_cols * pitch;
-perf_l = perf_rows * pitch;
-notch_r = so_af / sqrt(3) + 0.5;      // corner notches round the bottom standoffs
+seam = 0.2;                           // a sawn edge between two holes stays this far short of the middle
+notch_r = so_af / sqrt(3) + 0.5;      // corner notch round the bottom-left standoff
 function hole_x(c) = perf_x0 + pitch / 2 + c * pitch;
 function hole_y(r) = perf_y0 + pitch / 2 + r * pitch;
 
@@ -124,6 +129,18 @@ bat_w = 50;  bat_l = 60;  bat_t = 6;     // 6 × 50 × 60 mm as before, 1500–2
 bat_x0 = 34.5;
 bat_y0 = sd_y0 + sd_l + 1.1;
 bat_z0 = perf_z1;
+
+// ---------- the perfboard pieces: [name, [x0, y0, x1, y1], [first col, last col, first row, last row] or []] ----------
+// A: a whole board (columns 1–18, rows 0–23), the pads and holes at the USB end sawn off. Feather, landing pads,
+//    GND rail, seven of the nine SD pins.
+// B: 12 × 24 holes sawn lengthwise off a second board (columns 19–30, rows 5–28), its sawn edge against A. It
+//    carries the battery; its first two columns take the SD board's last two pins (D1, D2), and the SD header,
+//    pushed through both boards, keeps A and B on the same grid.
+// C: a filler from what is left of the second board, under the battery's corner above A (no holes needed).
+perf_a = ["A", [hole_x(1) - perf_margin[0], perf_y0, hole_x(18) + pitch / 2 - seam, hole_y(23) + perf_margin[1]], [1, 18, 0, 23]];
+perf_b = ["B", [hole_x(19) - pitch / 2 + seam, hole_y(5) - perf_margin[1], hole_x(30) + perf_margin[0], hole_y(28) + perf_margin[1]], [19, 30, 5, 28]];
+perf_c = ["C", [bat_x0, perf_a[1][3] + 2 * seam, perf_a[1][2], bat_y0 + bat_l], []];
+perf_pieces = [perf_a, perf_b, perf_c];
 
 // ---------- depth ----------
 inner_d = max(bat_z0 + bat_t, usbc_z + usbc_h / 2) + 0.2;

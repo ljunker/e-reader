@@ -11,7 +11,7 @@ It reads books in portrait at 300 × 400, sleeps between page turns and runs for
 | **Formats** | `.txt`; **EPUB** laid out on the device (bold/italic, headings, pictures, table of contents); **PDF / comics** pre-rendered on your computer with [`xtconvert`](tools/converter) into `.xtp` |
 | **Controls** | PREV / NEXT on the grip edge (left, for left hands), MENU / OK / BACK and the power switch on the top edge; long press jumps 10 pages |
 | **Getting books on** | microSD card, Wi‑Fi upload page in the browser, USB drive over USB‑C, or straight from an OPDS catalog (Calibre content server, Project Gutenberg …) |
-| **Case** | 93 × 113 × 17 mm, parametric OpenSCAD, fits a Bambu A1 mini. The display module goes in as it comes; Feather, microSD board and battery sit on one perfboard behind it |
+| **Case** | 93 × 113 × 17 mm, parametric OpenSCAD, fits a Bambu A1 mini. The display module goes in as it comes; Feather, microSD board and battery sit on two 5 × 7 cm perfboards behind it |
 
 ## Repository
 | Folder | What's inside |
@@ -140,7 +140,7 @@ AZW are listed but cannot be downloaded. No search (there is no keyboard), and O
 
 ## Status / roadmap
 - [x] Hardware design, wiring, BOM
-- [x] Parametric case with collision and print checks; display module as it comes, electronics on one perfboard
+- [x] Parametric case with collision and print checks; display module as it comes, electronics on two 5 × 7 cm perfboards
 - [x] PDF/comic converter and `.xtp` format
 - [x] Firmware: display, buttons, SD, deep sleep + wake on any button, library, TXT reader with justified text and cached pagination, `.xtp` viewer, font sizes, saved positions
 - [ ] Bring-up on real hardware (FeatherS3[D] pin check, Rev2.2 `PWR` pin, rotation, fuel gauge, card detect polarity)

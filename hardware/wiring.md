@@ -105,8 +105,12 @@ without a button it goes into deep sleep as before.
 
 ## Perfboard
 
-In the case, the FeatherS3[D], the microSD board and the battery sit on one perfboard right behind the display
-module, between its standoffs. The diagrams are drawn by `make -C cad svg` from the same numbers as the CAD model
+In the case, the FeatherS3[D], the microSD board and the battery sit on perfboard right behind the display
+module, between its standoffs: two 5 × 7 cm boards with 18 × 24 holes. **Board A** (columns 1–18) carries the
+Feather, the landing pads, the GND rail and seven of the nine microSD pins. **Board B** (columns 19–30), sawn off
+a second board, lies against it and carries the battery; its first two columns take the SD header's last two
+pins (D1, D2). The SD header goes through both boards and keeps them on one grid. A small filler (**C**) from the
+rest of the second board fills the gap under the battery's corner above board A. The diagrams are drawn by `make -C cad svg` from the same numbers as the CAD model
 (`cad/wiring.scad`).
 
 ![Inside view with all wires](../docs/img/layout.svg)
@@ -123,8 +127,9 @@ Every wire from outside ends on a **landing pad** (red ring in the diagram):
   battery end on it.
 
 **Underneath**, enamelled wire (0.2 mm) also runs from the microSD header to the Feather. The SD board's pin
-order does not match the Feather's. Six of these wires cross each other: fine for insulated enamelled wire,
-and `cad/layout.py` lists them. No wire runs over a pad that is not its own; `layout.py` checks that.
+order does not match the Feather's, and SD DET runs under the Feather to pin 3. The wires cross in twelve places
+(six of them on the DET wire): fine for insulated enamelled wire, and `cad/layout.py` lists them. D1 and D2
+cross the seam from board B to board A. No wire runs over a pad that is not its own; `layout.py` checks that.
 
 ### Cable routes on the component side
 
@@ -132,10 +137,13 @@ and `cad/layout.py` lists them. No wire runs over a pad that is not its own; `la
 |---|---|---|
 | Display cable (9 wires) | plugs into the white socket, bends back over it, runs down left of the battery | row 20 (VCC, CLK, DIN, RST, CS, DC), column 1 (BUSY, PWR), GND rail |
 | MENU, OK, BACK | from the switches' legs over the module's top edge, then left above the battery | column 1 (MENU, OK), row 20 (BACK), GND rail |
-| PREV, NEXT | up the grip pocket, under the battery's overhang, then left above the battery | column 1, GND rail |
+| PREV, NEXT | up the grip pocket, under the edge of board B, then left above the battery | column 1, GND rail |
 | Battery + | from the battery's top-left corner to the power switch's middle leg | |
 | Power switch, outer leg | down the channel left of the Feather | BAT+ (column 1, row 5) |
 | Battery − | straight down beside the battery | GND rail |
 
-The **channel left of the Feather** (columns 0–1) carries everything that goes to column 1. **Keep the circles
+The GND wires of the buttons and battery − run **between two columns**, beside the display wires that come
+down to row 20, and turn into their hole in the GND rail only at the end (columns 8, 9, 11).
+
+The **channel left of the Feather** (board A's left margin and column 1) carries everything that goes to column 1. **Keep the circles
 marked "peg" free**: the lid presses there. Stranded wire 0.08 mm² (28–30 AWG).

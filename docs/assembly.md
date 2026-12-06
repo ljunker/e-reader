@@ -14,8 +14,8 @@ The 3D pictures and diagrams come straight from the CAD model in [`cad/`](../cad
 
 - **Display:** the Waveshare 4.2" module stays whole: its board, its white PH2.0 socket with the cable that came
   with it, and its four standoffs. It goes in **turned by 180°**, so the socket is at the top.
-- **One perfboard:** the FeatherS3[D], the microSD board and the battery sit on it. It lies **between the
-  standoffs**, right behind the module.
+- **Perfboard:** two 5 × 7 cm boards (18 × 24 holes). The FeatherS3[D] and most of the microSD board sit on
+  board A, the battery on board B beside it. They lie **between the standoffs**, right behind the module.
 - **Case:** a tub (front face, window, walls, switch cradles) and a lid. The lid is screwed to the standoffs, and
   the tub snaps onto it. Outside: **92.9 × 113.0 × 17.1 mm**.
 
@@ -108,14 +108,26 @@ plugs straight into the breadboard.
 The landing pads, the wires underneath and the cable routes are described in
 [wiring.md → Perfboard](../hardware/wiring.md#perfboard).
 
-1. **Component side:** Feather and SD board flat on, pins through both boards (plastic spacer pulled off),
-   soldered from underneath. Leave out the pins RST, EN, 5V, SCL, SDA, 3V3.2. Saw out the two corner notches.
-2. **Solder side:**
+1. **Cut the boards.** Measure one first: if it is not 50 × 70 mm, set `perf_size` in `cad/params.scad` and run
+   `make -C cad check svg`.
+   - **Board A**, a whole board, long side upright as in the diagram: saw off the strip of pads at the bottom
+     short end, 1.3 mm below the first row's centres (that edge goes to the USB-C side). Trim the right long
+     edge to 1.1 mm beyond the last column's centres. Saw out the corner notch round the bottom-left standoff
+     (two holes of the first column).
+   - **Board B**: saw 12 of the 18 columns lengthwise off a second board and file the sawn edge to 1.1 mm beyond
+     the centres, so A and B side by side keep the 2.54 mm pitch.
+   - **Filler C**: about 17.5 × 13 mm from the rest of the second board (no holes needed).
+2. **Component side:** lay A and B side by side, sawn edges together, B's bottom edge about 8 mm higher than A's
+   (B's first row level with A's sixth). Feather and SD board flat on, pins through both boards
+   (plastic spacer pulled off), soldered from underneath. The SD header goes through A and B and holds them
+   together. Leave out the pins RST, EN, 5V, SCL, SDA, 3V3.2. The holes are plated through: use little solder,
+   so none rises to the top and lifts the Feather or the SD board.
+3. **Solder side:**
    - Trim the pins to ≤ 0.5 mm.
    - Solder the 7 bridges, the GND rail, then the enamelled wires as in the diagram.
    - Test every connection with the multimeter.
    - **Kapton over the whole side.**
-3. **Display cable:** plug it into the white socket, cut it to length, strip the ends and solder them to their
+4. **Display cable:** plug it into the white socket, cut it to length, strip the ends and solder them to their
    pads. Flash the firmware and try the display on the bench first.
 
 **Check:** the display shows "Storage: No microSD card" with the board on USB.
@@ -130,8 +142,8 @@ The landing pads, the wires underneath and the cable routes are described in
    glue. From now on the switch keeps the cap in. The cradles are thin: push the switches in, don't press them down.
 3. Solder the switch wires (routes in [wiring.md](../hardware/wiring.md#cable-routes-on-the-component-side)).
 4. **Module:** put it in, glass to the front, socket at the top.
-5. Add the foam pads on the module's back, the perfboard between the standoffs, then the battery (double-sided
-   tape on the perfboard). Solder battery − to the GND rail and battery + to the power switch's middle leg.
+5. Add the foam pads on the module's back, boards A and B between the standoffs, filler C above board A
+   under the battery's corner, then the battery (double-sided tape on B, A and C). Solder battery − to the GND rail and battery + to the power switch's middle leg.
 
 **Check:** all five caps click and spring back (if one sticks, raise `hole_tol` to 0.3–0.35 mm and reprint the
 caps); no wire lies on a circle marked "peg" in the diagram.

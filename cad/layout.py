@@ -5,8 +5,8 @@ OpenSCAD echoes the layout (export_layout() in wiring.scad); this script turns i
   layout.svg            the open reader seen from the back: parts, wires, channels
   perfboard.svg         the perfboard, component side and solder side, every pad and wire
   stack.svg             the layers from the front face to the lid, to scale
-and checks the underside wiring: no wire may run over a pad of another net or a notched-out
-hole, and no two wires may share a stretch of the grid. Crossings are counted and listed
+and checks the underside wiring: no wire may run over a pad of another net or where there is no
+hole (a notch, beyond a board's edge), and no two wires may share a stretch of the grid. Crossings are counted and listed
 (enamelled wire may cross).
 
 Usage: python3 layout.py [path/to/openscad] [output dir]
@@ -26,6 +26,9 @@ OPENSCAD = (sys.argv[1] if len(sys.argv) > 1 else None) or shutil.which("opensca
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "docs", "img")
 
 FONT = "font-family='Helvetica, Arial, sans-serif'"
+BOARD_COLORS = {  # perfboard pieces in perfboard.svg: fill, edge and label
+    "A": ("#e3c79c", "#8a6a3a"), "B": ("#c6dcb2", "#55743a"), "C": ("#d6cfe6", "#5e5480"),
+}
 CSS_COLORS = {  # SVG knows these names, but a few are too pale on white
     "white": "#bbbbbb", "lightgray": "#999999", "silver": "#8a8a8a", "gold": "#d4a800",
     "yellowgreen": "#7aa81e", "pink": "#e58fb0",
@@ -49,6 +52,16 @@ def load():
 
 
 # ---------------------------------------------------------------- checks
+def holes(L):
+    """Every (col, row) with a hole: the holes of all perfboard pieces, minus the notched ones."""
+    notched = {tuple(n) for n in L["perf"][3]}
+    out = set()
+    for _, _, h in L["pieces"][0]:
+        if h:
+            out |= {(c, r) for c in range(h[0], h[1] + 1) for r in range(h[2], h[3] + 1)}
+    return out - notched
+
+
 def cells(path):
     """Grid cells a Manhattan path runs through, with the direction of travel."""
     out = []
@@ -79,15 +92,18 @@ def pad_map(L):
 
 def check_underside(L):
     pads = pad_map(L)
-    notched = {tuple(n) for n in L["perf"][5]}
+    hs = holes(L)
     problems, crossings = [], []
+    for cell, (label, _) in sorted(pads.items()):
+        if cell not in hs:
+            problems.append(f"pad {label} at {cell} has no hole under it")
     used = {}
     for label, _, path, net in L["under"][0]:
         cs = cells(path)
         ends = {tuple(path[0]), tuple(path[-1])}
         for cell, d in cs:
-            if cell in notched:
-                problems.append(f"{label}: runs through the notch at {cell}")
+            if cell not in hs:
+                problems.append(f"{label}: runs where there is no hole, at {cell}")
             if cell in pads and cell not in ends and pads[cell][1] != net:
                 problems.append(f"{label}: runs over pad {pads[cell][0]} at {cell}")
         for cell, d in {(c, d) for c, d in cs if c not in ends}:
@@ -176,19 +192,17 @@ def layout_svg(L, path):
     box(cx - cw_ / 2, cy1 - cd, cw_, cd, fill="#ffffff", stroke="#666")
     box(cx - cw_ / 2 + 0.5, cy1, cw_ - 1, pl, fill="#f3f0e0", stroke="#888")
 
-    # perfboard with its notches
-    pfx, pfy, cols, rows, pitch, notched = L["perf"]
-    notched = {tuple(n) for n in notched}
-    box(pfx, pfy, cols * pitch, rows * pitch, fill="#d8b98a", stroke="#8a6a3a")
-    for x, y in so_pos:
-        if y < pfy + rows * pitch:
+    # perfboard pieces with their notch
+    pfx, pfy, pitch, _ = L["perf"]
+    for name, (x0, y0, x1, y1), _ in L["pieces"][0]:
+        box(x0, y0, x1 - x0, y1 - y0, fill="#d8b98a", stroke="#8a6a3a")
+        for x, y in so_pos:
             r = so_r + 0.5
-            box(x - r, pfy - 0.1, 2 * r, y + r - pfy + 0.1, fill="#cfe3cf", stroke="#8a6a3a")
-            g.hexagon(X(x), Y(y), so_r * S, "#c8c8c8")
-    for c in range(cols):
-        for r in range(rows):
-            if (c, r) not in notched:
-                g.circle(X(pfx + pitch / 2 + c * pitch), Y(pfy + pitch / 2 + r * pitch), 1.3, "#b8946a", stroke="none")
+            if y < my + mh / 2 and x + r > x0 and x - r < x1 and y - r < y1:
+                box(x - r, y0 - 0.1, 2 * r, y + r - y0 + 0.1, fill="#cfe3cf", stroke="#8a6a3a")
+                g.hexagon(X(x), Y(y), so_r * S, "#c8c8c8")
+    for c, r in holes(L):
+        g.circle(X(pfx + pitch / 2 + c * pitch), Y(pfy + pitch / 2 + r * pitch), 1.3, "#b8946a", stroke="none")
     # Feather, SD, battery
     fx, fy, fw, fl, uw, uo = L["feather"]
     box(fx, fy, fw, fl, fill="#3b5fc0", stroke="#1d3270", rx=3, opacity=0.95)
@@ -273,12 +287,21 @@ def layout_svg(L, path):
 
 # ---------------------------------------------------------------- 2: the perfboard itself
 def board_svg(L, path):
-    pfx, pfy, cols, rows, pitch, notched = L["perf"]
+    pfx, pfy, pitch, notched = L["perf"]
     notched = {tuple(n) for n in notched}
+    hs = holes(L)
+    pieces = L["pieces"][0]
+    # the panel shows board A and the columns of B that carry wiring
+    a = pieces[0][2]
+    used = [(p[0], p[1]) for p in L["pins"][0]] + [(l[0], l[1]) for l in L["landings"][0]] \
+        + [tuple(q) for w in L["under"][0] for q in w[2]]
+    cmin, cmax = a[0], max(c for c, _ in used)
+    rmin, rmax = a[2], a[3]
+    cols, rows = cmax - cmin + 1, rmax - rmin + 1
     P = 22                       # px per hole
     pw, ph = cols * P, rows * P
     ml, mt = 110, 90             # left margin (labels of column 1), top margin
-    W, H = 2 * pw + 2 * ml + 60, ph + mt + 240
+    W, H = 2 * pw + 2 * ml + 60, ph + mt + 260
     g = Svg(W, H)
     pins = {(p[0], p[1]): (p[2], p[3]) for p in L["pins"][0]}
     lands = {(c, r): (lab, pin) for c, r, lab, pin in L["landings"][0]}
@@ -291,18 +314,27 @@ def board_svg(L, path):
         return (y - pfy - pitch / 2) / pitch
 
     def panel(x0, mirror, title, sub):
-        def X(c): return x0 + ((cols - 1 - c) if mirror else c) * P + P / 2
-        def Y(r): return mt + (rows - 1 - r) * P + P / 2
+        def X(c): return x0 + ((cmax - c) if mirror else (c - cmin)) * P + P / 2
+        def Y(r): return mt + (rmax - r) * P + P / 2
         g.text(x0 + pw / 2, 34, title, 17, weight="bold")
         g.text(x0 + pw / 2, 54, sub, 12, fill="#555")
-        g.rect(x0, mt, pw, ph, "#e3c79c", stroke="#8a6a3a", sw=1.5)
-        # notches
+        for name, _, h in pieces:
+            if not h:
+                continue
+            fill, edge = BOARD_COLORS.get(name, BOARD_COLORS["A"])
+            c0, c1, r0, r1 = max(h[0], cmin), min(h[1], cmax), max(h[2], rmin), min(h[3], rmax)
+            if c0 > c1 or r0 > r1:
+                continue
+            xa, xb = sorted([X(c0), X(c1)])
+            g.rect(xa - P / 2 + 1, Y(r1) - P / 2, xb - xa + P - 2, (r1 - r0 + 1) * P, fill, stroke=edge, sw=1.5)
+            g.text((xa + xb) / 2, mt - 8, f"board {name}" + (" (part)" if h[1] > cmax else ""), 11,
+                   fill=edge, weight="bold")
         for c, r in notched:
-            g.rect(X(c) - P / 2, Y(r) - P / 2, P, P, "#ffffff", stroke="none")
-        for c in range(cols):
-            for r in range(rows):
-                if (c, r) not in notched:
-                    g.circle(X(c), Y(r), 3.0, "#c8a26a", stroke="#9b7a4a", sw=0.6)
+            if cmin <= c <= cmax and rmin <= r <= rmax:
+                g.rect(X(c) - P / 2, Y(r) - P / 2, P, P, "#ffffff", stroke="none")
+        for c, r in hs:
+            if cmin <= c <= cmax and rmin <= r <= rmax:
+                g.circle(X(c), Y(r), 3.0, "#c8a26a", stroke="#9b7a4a", sw=0.6)
         return X, Y
 
     def overlay(X, Y, x0, y0, w, h, fill, stroke):
@@ -320,10 +352,12 @@ def board_svg(L, path):
     X, Y = panel(ml, False, "Component side", "as in the reader, seen from the back (lid off)")
     overlay(X, Y, fx, fy, fw, fl, "#3b5fc0", "#1d3270")
     overlay(X, Y, sx, sy, sw_, sl, "#7b3a9a", "#3d1050")
-    overlay(X, Y, bx, by, min(bw, pfx + cols * pitch - bx), bl, "#f2d16b", "#9a7b00")
+    bw_ = min(bx + bw, pfx + (cmax + 1) * pitch) - bx
+    bl_ = min(by + bl, pfy + (rmax + 1) * pitch) - by
+    overlay(X, Y, bx, by, bw_, bl_, "#f2d16b", "#9a7b00")
     g.text(X(grid(fx + fw / 2)), Y(gridy(fy + fl / 2)), "FeatherS3[D]", 14, weight="bold", fill="#1d3270", halo=True)
     g.text(X(grid(sx + sw_ / 2)), Y(1.5), "microSD", 14, weight="bold", fill="#3d1050", halo=True)
-    g.text(X(grid(bx + bw / 2) - 2), Y(gridy(by + bl / 2)), "battery (taped on)", 14, weight="bold", fill="#7a6100", halo=True)
+    g.text(X(grid(bx + bw_ / 2)), Y(gridy(by + bl_ / 2)), "battery (taped on)", 14, weight="bold", fill="#7a6100", halo=True)
     for (c, r), (lab, kind) in pins.items():
         unused = kind.endswith("x")
         g.circle(X(c), Y(r), 6, "#ffffff" if unused else "#d9b44a", stroke="#999" if unused else "#555")
@@ -338,14 +372,14 @@ def board_svg(L, path):
     g.text(X(rc1) + 12, Y(rail_row) + 4, "GND rail", 10.5, anchor="start", fill="#333", weight="bold", halo=True)
     for (c, r), (lab, pin) in lands.items():
         g.circle(X(c), Y(r), 6.5, "#ffffff", stroke="#c0392b", sw=2)
-        if c == 1:
-            g.text(X(0) - 14, Y(r) + 4, lab, 10.5, anchor="end", fill="#c0392b", weight="bold")
+        if c == cmin:
+            g.text(X(c) - 22, Y(r) + 4, lab, 10.5, anchor="end", fill="#c0392b", weight="bold")
         else:
             g.text(X(c) + 4, Y(r) - 10, lab, 10, anchor="start", fill="#c0392b", weight="bold", rotate=-90, halo=True)
     for x, y, z, d in L["pegs"][0]:
         c, r = grid(x), gridy(y)
-        if -0.5 <= c <= cols - 0.5 and -0.5 <= r <= rows - 0.5:
-            cx, cy = X(0) + c * P, Y(0) - r * P
+        if cmin - 0.5 <= c <= cmax + 0.5 and rmin - 0.5 <= r <= rmax + 0.5:
+            cx, cy = X(0) + c * (X(1) - X(0)), Y(0) - r * P
             g.circle(cx, cy, d / pitch * P / 2, "none", stroke="#444", sw=1.5)
             g.text(cx, cy + 4, "peg", 9.5, fill="#444", halo=True)
     g.text(ml + pw / 2, mt + ph + 22, "← narrow side            USB-C · microSD (bottom edge)            grip side →", 12, fill="#555")
@@ -397,6 +431,8 @@ def board_svg(L, path):
     g.text(ml, ly, "Order: Feather and SD board flat on (pins through both boards, plastic spacer pulled off), pins trimmed "
            "to ≤ 0.5 mm, then bridges, rail and enamelled wires underneath,", 12, anchor="start", fill="#444")
     g.text(ml, ly + 18, "Kapton over the whole solder side, then the wires from outside on the component side.", 12, anchor="start", fill="#444")
+    g.text(ml, ly + 36, "Board A is a whole 5 × 7 cm board; board B, sawn off a second one, carries the battery. The SD header "
+           "goes through both and keeps them on one grid.", 12, anchor="start", fill="#444")
     g.save(path, "Perfboard wiring")
 
 

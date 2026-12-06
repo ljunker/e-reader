@@ -51,19 +51,20 @@ module socket_dummy() {
     color("ivory") translate([conn_xc - conn_w / 2 + 0.5, conn_y1, conn_z - plug_h / 2]) cube([conn_w - 1, plug_l, plug_h]);
 }
 
-// Perfboard with square notches round the bottom standoffs (easy to saw).
-module perf_outline() {
+// A perfboard piece, with a square notch round a bottom standoff it would cover (easy to saw).
+module perf_outline(b) {
     difference() {
-        translate([perf_x0, perf_y0]) square([perf_w, perf_l]);
-        for (p = so_pos) if (p[1] < mod_y0 + mod_h / 2)
-            translate([p[0] - notch_r, perf_y0 - 1]) square([2 * notch_r, p[1] + notch_r - perf_y0 + 1]);
+        translate([b[0], b[1]]) square([b[2] - b[0], b[3] - b[1]]);
+        for (p = so_pos) if (p[1] < mod_y0 + mod_h / 2 && p[0] + notch_r > b[0] && p[0] - notch_r < b[2]
+                             && p[1] - notch_r < b[3])
+            translate([p[0] - notch_r, b[1] - 1]) square([2 * notch_r, p[1] + notch_r - b[1] + 1]);
     }
 }
 
 module perf_dummy() {
-    color("tan") difference() {
-        translate([0, 0, perf_z0]) linear_extrude(perf_t) perf_outline();
-        for (c = [0 : perf_cols - 1]) for (r = [0 : perf_rows - 1])
+    color("tan") for (pc = perf_pieces) difference() {
+        translate([0, 0, perf_z0]) linear_extrude(perf_t) perf_outline(pc[1]);
+        if (len(pc[2]) == 4) for (c = [pc[2][0] : pc[2][1]]) for (r = [pc[2][2] : pc[2][3]])
             translate([hole_x(c), hole_y(r), perf_z0 - 1]) cylinder(d = 1.0, h = perf_t + 2, $fn = 8);
     }
 }

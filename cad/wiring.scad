@@ -5,6 +5,7 @@ include <params.scad>
 
 // ---------- perfboard grid: [column, row]; column 0 at the narrow side, row 0 at the bottom ----------
 // Seen from the back (lid off) column 0 is on the left; seen from the front on the right.
+// The pieces are in params.scad (perf_pieces): board A has columns 1–18, board B columns 19–30.
 
 // Pins on the grid: [col, row, label, kind]. kind: "f12" / "f16" Feather header, "sd" microSD
 // header; a trailing "x" (f12x, f16x) marks a Feather pin that is not soldered into the board.
@@ -12,8 +13,8 @@ function fkind(k, label) = len([for (u = f_unused) if (u == label) 1]) > 0 ? str
 f16 = [for (i = [0 : 15]) [f16_col, f16_row(i), pins16[i], fkind("f16", pins16[i])]];
 f12 = [for (i = [0 : 11]) [f12_col, f12_row(i), pins12[i], fkind("f12", pins12[i])]];
 sdh = [for (i = [0 : 8]) [sd_pin_col0 + i, sd_pin_row, sd_pins[i], "sd"]];
-// holes cut away by the notches round the bottom standoffs
-notched = [[0, 0], [0, 1], [1, 0], [1, 1], [28, 0], [28, 1], [29, 0], [29, 1]];
+// holes cut away by the notch round the bottom-left standoff
+notched = [[1, 0], [1, 1]];
 
 // Landing pads: every wire from outside ends on one of them or on the GND rail.
 // Column 1, left of the 12-pin header, joined to the pin beside it by a solder bridge;
@@ -36,7 +37,7 @@ landings = [
     [11, 20, "EPD DC",   "TX"],
 ];
 rail_row = 22;
-rail = [for (c = [0 : 11]) [c, rail_row]];
+rail = [for (c = [1 : 11]) [c, rail_row]];
 
 // ---------- underside: enamelled wire (0.2 mm), solder bridges, GND rail ----------
 // [label, colour, [[col,row], …], net] — Manhattan paths over hole centres. layout.py checks
@@ -53,9 +54,10 @@ under = concat(
      ["MI → EPD RST",   "orchid",    [[10, 14], [8, 14], [8, 20]], "MI"],
      ["RX → EPD CS",    "mediumpurple", [[10, 15], [9, 15], [9, 20]], "RX"],
      ["TX → EPD DC",    "plum",      [[10, 16], [11, 16], [11, 20]], "TX"],
-     ["GND rail (bare)", "dimgray",  [[0, rail_row], [11, rail_row]], "GND"]],
-    // microSD → 16-pin header (and DET round the bottom to the 12-pin header). The SD board's
-    // pin order and the Feather's do not match, so six of these cross (enamelled wire).
+     ["GND rail (bare)", "dimgray",  [[1, rail_row], [11, rail_row]], "GND"]],
+    // microSD → 16-pin header (and DET round the bottom, then up under the Feather to the 12-pin
+    // header). The SD board's pin order and the Feather's do not match, so some of these cross
+    // (enamelled wire). D1 and D2 start on board B and cross the seam to A.
     [["SD 3V → 3V3",    "red",       [[12, 6], [12, 3], [10, 3]], "3V3"],
      ["SD GND → GND",   "black",     [[13, 6], [13, 5], [10, 5]], "GND"],
      ["SD CLK → 17",    "orange",    [[14, 6], [14, 4], [11, 4], [11, 6], [10, 6]], "17"],
@@ -64,7 +66,7 @@ under = concat(
      ["SD D1 → 12",     "steelblue", [[19, 6], [19, 9], [10, 9]], "12"],
      ["SD D2 → 6",      "slateblue", [[20, 6], [20, 10], [10, 10]], "6"],
      ["SD CS/D3 → 5",   "mediumseagreen", [[17, 6], [17, 11], [10, 11]], "5"],
-     ["SD DET → 3",     "teal",      [[18, 6], [18, 1], [2, 1], [2, 2], [0, 2], [0, 11], [2, 11]], "3"]],
+     ["SD DET → 3",     "teal",      [[18, 6], [18, 1], [6, 1], [6, 11], [2, 11]], "3"]],
     // landing pad in column 1 ↔ 12-pin header pin beside it
     [for (l = landings) if (l[0] == 1) [str(l[2], " bridge"), "silver", [[1, l[1]], [2, l[1]]], l[3]]]
 );
@@ -73,7 +75,7 @@ under = concat(
 function H(c, r, dz = 0.3) = [hole_x(c), hole_y(r), perf_z1 + dz];
 lz = perf_z1 + 1.0;                       // wires lying on the perfboard
 hz = so_z1 + 1.0;                         // wires over the module's socket and parts
-chan_x = hole_x(0) + 1.0;                 // channel left of the Feather, down to column 1
+chan_x = hole_x(0) + 1.0;                 // channel left of the Feather (board A's margin), down to column 1
 side_pin_x = side_sw_x0 - 0.8;            // switch legs point inwards
 top_pin_y  = top_sw_y0 - 0.8;
 strip_y = bat_y0 + bat_l + 6;             // wires from the buttons run left above the battery
@@ -86,6 +88,9 @@ function cab(i, k) = [
 function to_land(c, r, k) = c == 1
     ? [[chan_x - 0.3 * k, strip_y - 6 - 0.5 * k, lz + 0.4], [chan_x - 0.3 * k, hole_y(r) + 1.2, lz], H(1, r)]
     : [[hole_x(c), strip_y - 6 - 0.5 * k, lz + 0.4], H(c, r)];
+// down to the GND rail between two columns (side -1: left of column c, +1: right of it), clear of the
+// display wire that comes down column c to its pad in row 20; into the rail's hole only at the end
+function to_rail(c, side) = [[hole_x(c) + side * pitch / 2, hole_y(rail_row + 1), lz], H(c, rail_row)];
 // off a top switch's leg and over the module board's top edge
 function up(x) = [[x, top_pin_y, btn_z], [x, mod_y0 + mod_h + 0.3, btn_z + 3.2]];
 sl_pin = function (k) [slide_x + (k - 1) * 4.7, case_h - wall - slide_body[1] - 2.0, slide_z];   // k = 0, 1, 2
@@ -112,7 +117,7 @@ top_wires = [
     ["GND MENU–OK–BACK", "black", [[top_btn_x[0] + 1.3, top_pin_y, btn_z], [top_btn_x[0] + 1.3, top_pin_y - 0.5, btn_z + 1.5],
                                [top_btn_x[2] + 1.3, top_pin_y - 0.5, btn_z + 1.5], [top_btn_x[2] + 1.3, top_pin_y, btn_z]]],
     ["GND top buttons", "black", concat(up(top_btn_x[1] + 1.3), [[top_btn_x[1] + 1.3, strip_y + 2.8, lz + 1.2],
-                               [hole_x(9), strip_y + 2.8, lz + 1.2], H(9, rail_row)])],
+                               [hole_x(9) + pitch / 2, strip_y + 2.8, lz + 1.2]], to_rail(9, 1))],
     // PREV / NEXT: up the grip pocket under the battery's edge, left above the battery
     ["PREV", "lightgray", concat([[side_pin_x, side_btn_y[0] - 1.3, btn_z], [side_pin_x - 1.4, side_btn_y[0] - 1.3, btn_z + 1],
                                [side_pin_x - 1.4, strip_y - 0.6, btn_z + 1], [side_pin_x - 4, strip_y - 0.6, lz + 1.2],
@@ -122,23 +127,23 @@ top_wires = [
                                [chan_x + 0.6, strip_y - 1.2, lz + 1.2]], to_land(1, 9, 5))],
     ["GND PREV–NEXT", "black", [[side_pin_x, side_btn_y[0] + 1.3, btn_z], [side_pin_x - 0.6, side_btn_y[0] + 1.3, btn_z + 1.8],
                                [side_pin_x - 0.6, side_btn_y[1] + 1.3, btn_z + 1.8], [side_pin_x, side_btn_y[1] + 1.3, btn_z]]],
-    ["GND side buttons", "black", [[side_pin_x, side_btn_y[0] + 1.3, btn_z], [side_pin_x - 3.0, side_btn_y[0] + 1.3, btn_z + 1],
+    ["GND side buttons", "black", concat([[side_pin_x, side_btn_y[0] + 1.3, btn_z], [side_pin_x - 3.0, side_btn_y[0] + 1.3, btn_z + 1],
                                [side_pin_x - 3.0, strip_y - 1.8, btn_z + 1], [side_pin_x - 5.6, strip_y - 1.8, lz + 1.2],
-                               [hole_x(8), strip_y - 1.8, lz + 1.2], H(8, rail_row)]],
+                               [hole_x(8) + pitch / 2, strip_y - 1.8, lz + 1.2]], to_rail(8, 1))],
     // power: battery + to the switch's middle leg, outer leg down the channel to BAT+
     ["BAT+ battery → switch", "red", [[bat_x0 + 2, bat_y0 + bat_l, bat_z0 + 3], [bat_x0 + 2, bat_y0 + bat_l + 1.5, lz + 1.6],
                                [sl_pin(1)[0], sl_pin(1)[1] - 3, lz + 1.6], sl_pin(1)]],
     ["BAT+ switch → board", "darkred", concat([sl_pin(0), [sl_pin(0)[0], sl_pin(0)[1] - 3, lz + 1.8],
                                [chan_x + 1.5, strip_y + 3.4, lz + 1.8]], to_land(1, 5, 6))],
-    ["BAT− battery → rail", "black", [[bat_x0 + 5, bat_y0 + bat_l, bat_z0 + 3], [bat_x0 + 5, bat_y0 + bat_l + 1.0, lz + 1.4],
-                               [hole_x(11), bat_y0 + bat_l + 1.0, lz + 1.4], H(11, rail_row)]],
+    ["BAT− battery → rail", "black", concat([[bat_x0 + 5, bat_y0 + bat_l, bat_z0 + 3], [bat_x0 + 5, bat_y0 + bat_l + 1.0, lz + 1.4],
+                               [hole_x(11) - pitch / 2, bat_y0 + bat_l + 1.0, lz + 1.4]], to_rail(11, -1))],
 ];
 
 // Lid pegs press here (keep these spots free of wires): [x, y, z of the surface, diameter]
 pegs = [
     [feather_x0 + feather_holes[2][0], feather_y0 + feather_holes[2][1], feather_z1, 4],   // Feather, far-end mounting hole
     [sd_x0 + sd_w - 2.5, sd_y0 + sd_l - 4.5, sd_z1, 3],                                    // microSD board, beside the socket
-    [hole_x(5), hole_y(28), perf_z1, 3],                                                   // perfboard above the Feather
+    [hole_x(5), hole_y(23), perf_z1, 3],                                                   // board A, top row, between the display wires
 ];
 
 // Everything layout.py needs, echoed as one JSON-like line.
@@ -148,7 +153,8 @@ module export_layout() {
         ["module", mod_x0, mod_y0, mod_w, mod_h, win_x0, win_y0, active_w, active_h, pocket_x0],
         ["standoffs", so_pos, so_af / sqrt(3)],
         ["socket", conn_xc, conn_y1, conn_w, conn_d, plug_l],
-        ["perf", perf_x0, perf_y0, perf_cols, perf_rows, pitch, notched],
+        ["perf", perf_x0, perf_y0, pitch, notched],
+        ["pieces", perf_pieces],
         ["feather", feather_x0, feather_y0, feather_w, feather_l, usbc_w, usbc_overhang],
         ["sd", sd_x0, sd_y0, sd_w, sd_l, sd_sock[0], sd_sock[1]],
         ["battery", bat_x0, bat_y0, bat_w, bat_l, bat_t],
@@ -157,7 +163,7 @@ module export_layout() {
         ["slide", slide_x, slide_body, case_h - wall],
         ["pins", concat(f16, f12, sdh)],
         ["landings", landings],
-        ["rail", rail_row, 0, 11],
+        ["rail", rail_row, 1, 11],
         ["under", under],
         ["top", top_wires],
         ["pegs", pegs],
