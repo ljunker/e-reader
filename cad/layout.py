@@ -219,6 +219,13 @@ def layout_svg(L, path):
     g.text(X(bx + bw / 2), Y(by + bl / 2), f"LiPo {bt:g} × {bw:g} × {bl:g} mm", 14, weight="bold", fill="#5a4600")
     g.text(X(bx + bw / 2), Y(by + bl / 2) + 18, "1500–2000 mAh, taped to the perfboard", 11, fill="#5a4600")
     g.text(X(bx + bw / 2), Y(by + bl / 2) + 34, "leads at the top-left corner", 11, fill="#5a4600")
+    # the boards under the battery, as dashed outlines
+    for name, (x0, y0, x1, y1), h in L["pieces"][0]:
+        if name == "A":
+            continue
+        g.rect(X(x0), Y(y1), (x1 - x0) * S, (y1 - y0) * S, "none", stroke=BOARD_COLORS[name][1], sw=1.5, dash="6 4")
+        g.text(X((x0 + x1) / 2), Y(y1 - 3), f"board {name}" + ("" if h else " (filler)"), 12,
+               fill=BOARD_COLORS[name][1], weight="bold")
     # switches
     sx0, sx1, sww, sby = L["side_buttons"]
     for y, name in zip(sby, ["PREV", "NEXT"]):
@@ -297,6 +304,10 @@ def board_svg(L, path):
         + [tuple(q) for w in L["under"][0] for q in w[2]]
     cmin, cmax = a[0], max(c for c, _ in used)
     rmin, rmax = a[2], a[3]
+    # pieces without holes (the filler) are drawn too: the panel reaches up to them
+    for _, (_, _, _, y1), h in pieces:
+        if not h:
+            rmax = max(rmax, round((y1 - pfy - pitch / 2) / pitch))
     cols, rows = cmax - cmin + 1, rmax - rmin + 1
     P = 22                       # px per hole
     pw, ph = cols * P, rows * P
@@ -318,20 +329,25 @@ def board_svg(L, path):
         def Y(r): return mt + (rmax - r) * P + P / 2
         g.text(x0 + pw / 2, 34, title, 17, weight="bold")
         g.text(x0 + pw / 2, 54, sub, 12, fill="#555")
-        for name, _, h in pieces:
-            if not h:
-                continue
+        # each piece with its real outline (margins included), cut off at the panel's last column
+        hi_x, hi_y = pfx + (cmax + 1) * pitch, pfy + (rmax + 1) * pitch
+        (so_pos, so_r), my, mh = L["standoffs"], L["module"][1], L["module"][3]
+        for name, (bx0, by0, bx1, by1), h in pieces:
             fill, edge = BOARD_COLORS.get(name, BOARD_COLORS["A"])
-            c0, c1, r0, r1 = max(h[0], cmin), min(h[1], cmax), max(h[2], rmin), min(h[3], rmax)
-            if c0 > c1 or r0 > r1:
-                continue
-            xa, xb = sorted([X(c0), X(c1)])
-            g.rect(xa - P / 2 + 1, Y(r1) - P / 2, xb - xa + P - 2, (r1 - r0 + 1) * P, fill, stroke=edge, sw=1.5)
-            g.text((xa + xb) / 2, mt - 8, f"board {name}" + (" (part)" if h[1] > cmax else ""), 11,
-                   fill=edge, weight="bold")
-        for c, r in notched:
-            if cmin <= c <= cmax and rmin <= r <= rmax:
-                g.rect(X(c) - P / 2, Y(r) - P / 2, P, P, "#ffffff", stroke="none")
+            xa, xb = sorted([X(grid(bx0)), X(grid(min(bx1, hi_x)))])
+            ya, yb = Y(gridy(min(by1, hi_y))), Y(gridy(by0))
+            g.rect(xa, ya, xb - xa, yb - ya, fill, stroke=edge, sw=1.5)
+            if h:
+                g.text((xa + xb) / 2, ya - 6, f"board {name}" + (" (part)" if bx1 > hi_x else ""), 11,
+                       fill=edge, weight="bold")
+            else:
+                g.text((xa + xb) / 2, (ya + yb) / 2 - 2, f"board {name}", 11, fill=edge, weight="bold")
+                g.text((xa + xb) / 2, (ya + yb) / 2 + 13, "filler, no holes", 10, fill=edge)
+            for x, y in so_pos:     # notch round a bottom standoff
+                r = so_r + 0.5
+                if y < my + mh / 2 and x + r > bx0 and x - r < bx1 and y - r < by1:
+                    na, nb = sorted([X(grid(max(x - r, bx0))), X(grid(min(x + r, bx1)))])
+                    g.rect(na, Y(gridy(y + r)), nb - na, Y(gridy(by0)) - Y(gridy(y + r)) + 1, "#ffffff", stroke="none")
         for c, r in hs:
             if cmin <= c <= cmax and rmin <= r <= rmax:
                 g.circle(X(c), Y(r), 3.0, "#c8a26a", stroke="#9b7a4a", sw=0.6)
@@ -373,7 +389,7 @@ def board_svg(L, path):
     for (c, r), (lab, pin) in lands.items():
         g.circle(X(c), Y(r), 6.5, "#ffffff", stroke="#c0392b", sw=2)
         if c == cmin:
-            g.text(X(c) - 22, Y(r) + 4, lab, 10.5, anchor="end", fill="#c0392b", weight="bold")
+            g.text(X(c) - 36, Y(r) + 4, lab, 10.5, anchor="end", fill="#c0392b", weight="bold")
         else:
             g.text(X(c) + 4, Y(r) - 10, lab, 10, anchor="start", fill="#c0392b", weight="bold", rotate=-90, halo=True)
     for x, y, z, d in L["pegs"][0]:
